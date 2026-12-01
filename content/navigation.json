@@ -369,6 +369,12 @@
           ]
         },
         {
+          "group": "Guides",
+          "pages": [
+            "payments/guides/top-ups"
+          ]
+        },
+        {
           "group": "PSPs",
           "pages": [
             "payments/psps/overview",
