@@ -207,7 +207,7 @@ Put imports right after the frontmatter. Reuse a snippet instead of copying the 
 
 ## Hosting (Cloudflare Workers and Wrangler)
 
-The site is a static export (`output: 'export'` in `next.config.mjs`) served by Cloudflare Workers Static Assets. There is no Next.js server in production, and it will go live on `docs.walletconnect.com`.
+The site is a static export (`output: 'export'` in `next.config.mjs`) served by Cloudflare Workers Static Assets. There is no Next.js server in production. It is live on `docs.walletconnect.com`.
 
 - `out/` holds every page as HTML, plus `/api/search.json`, `/llms.txt`, `/llms-full.txt`, `/llms.mdx/**/content.md` and `/og/**/image.png`. Cloudflare serves these files as they are.
 - `worker/index.ts` runs in front of page URLs only (`run_worker_first` in `wrangler.jsonc`). It handles redirects from `redirects.json`, `/<page>.md`, and `Accept: text/markdown` (with `Vary: Accept`). Everything else goes to `env.ASSETS`.
@@ -247,7 +247,7 @@ curl -H 'Accept: text/markdown' localhost:8787/wallets/android/usage
 curl -I localhost:8787/nope                                       # 404
 ```
 
-Deploys run in the `Deploy` GitHub Actions workflow (`.github/workflows/deploy.yml`): pushes to `docs/v3` go to `docs-next.walletconnect.com` (`main` and `docs.walletconnect.com` after the Mintlify cutover), and every PR gets a preview URL. Custom domains are managed by Terraform in `WalletConnect/infra`, so don't add `routes` to `wrangler.jsonc`. Don't connect Cloudflare Workers Builds to this repo: two deployers on one Worker overwrite each other. Don't run `wrangler deploy` or `pnpm run deploy` yourself, and don't change Cloudflare settings or DNS, unless you're asked to.
+Deploys run in the `Deploy` GitHub Actions workflow (`.github/workflows/deploy.yml`): pushes to `main` go to `docs.walletconnect.com`, and every PR gets a preview URL. Custom domains are managed by Terraform in `WalletConnect/infra`, so don't add `routes` to `wrangler.jsonc`. Don't connect Cloudflare Workers Builds to this repo: two deployers on one Worker overwrite each other. Don't run `wrangler deploy` or `pnpm run deploy` yourself, and don't change Cloudflare settings or DNS, unless you're asked to.
 
 ## Writing style
 

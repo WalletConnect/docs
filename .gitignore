@@ -106,9 +106,6 @@ dist
 tmp/
 temp/
 
-# Mintlify specific
-.mintlify/
-
 
 # cloudflare
 .wrangler
