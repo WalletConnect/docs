@@ -1,166 +1,222 @@
 ---
 title: WalletGuide Submission
 sidebarTitle: Submit New Wallet
+description: List your wallet in WalletGuide from the WalletConnect Dashboard.
 ---
 
 <Callout type="info">
-
-Submitting a project to the WalletConnect Dashboard Explorer is recommended but optional. You can still use WalletConnect services without submitting your project.
-However, doing so ensures that your project is listed under [WalletGuide](https://walletguide.walletconnect.network/?utm_source=walletconnect-docs&utm_medium=cloud&utm_campaign=github) and [Cloud Explorer API](./explorer.md).
-
+  Submitting a project to the WalletConnect Dashboard Explorer is recommended but optional. You can still use WalletConnect services without submitting your project.
+  However, doing so ensures that your project is listed under [WalletGuide](https://walletguide.walletconnect.network/?utm_source=walletconnect-docs&utm_medium=cloud&utm_campaign=github) and [Cloud Explorer API](/wallets/walletguide/explorer-api).
 </Callout>
 
-## Creating a New Project
+## Before you start
 
-First, open the WalletConnect Dashboard by navigating to [dashboard.walletconnect.com](https://dashboard.walletconnect.com/?utm_source=blog&utm_medium=devrel&utm_campaign=conversion) and signing in. If you don’t have an account yet, please create one before proceeding.
+Open the WalletConnect Dashboard at [dashboard.walletconnect.com](https://dashboard.walletconnect.com/?utm_source=blog&utm_medium=devrel&utm_campaign=conversion) and sign in. If you don't have an account yet, create one before you continue.
 
-- Once you're logged in, navigate to your team view and click the **"+ Project"** button.
+You'll need the following to hand:
 
-    ![Projects page in the WalletConnect Dashboard with the + Project button](/images/cloud/1.png)
+* Your wallet's name, official website, a short description and a logo
+* The links for each wallet type you offer (for a mobile wallet: a universal link and at least one App Store or Google Play link)
+* The list of chains your wallet supports
 
-- Select **"Wallet"**, enter a project name, and click **"Add"**.
+## Submit your wallet
 
-    ![Add a project dialog in the WalletConnect Dashboard with WalletKit selected](/images/cloud/2.png)
+<Steps>
+  <Step>
+    ### Create a team and choose your project type
 
+    Create a team if you haven't already. The onboarding flow then asks what you want to do.
 
-## Project Details
+    Select **Connect your wallet to 80,000+ apps**. This creates a Wallet project. Click **Confirm**.
 
-- From the project Dashboard, click on the **"WalletGuide"** tab in the top navigation.
+    ![Onboarding screen with Connect your wallet to 80,000+ apps selected](/images/walletguide/01-create-wallet-project.png)
 
-    ![Project dashboard in the WalletConnect Dashboard with the WalletGuide tool highlighted](/images/cloud/3.png)
+    Next, you can add Payments and Compliance features to your project. If you don't need them yet, click **Skip** on both sections, then click **Create project**.
+  </Step>
 
-- Click **"Start submission"** to begin the submission wizard.
+  <Step>
+    ### Name your wallet project
 
-    ![WalletGuide tab in the WalletConnect Dashboard with the Publish button](/images/cloud/4.png)
+    Enter a name for your wallet project and click **Create project**. Use the name your team knows the wallet by. You can change it later.
 
-## Project Submission
+    ![Name your project screen with the Wallet project name field](/images/walletguide/02-name-wallet-project.png)
+  </Step>
 
-The submission is a multi-step wizard. Follow each step to complete your listing:
+  <Step>
+    ### Open WalletGuide from the project overview
 
-### Step 1 — Describe your project
+    You land on the overview page of your Wallet project. From here, either click **WalletGuide** in the left sidebar, or click **Start submission** on the **WalletGuide listing** card.
 
-Fill in your wallet's basic details:
+    ![Wallet project overview with the WalletGuide listing card showing Not listed and a Start submission button](/images/walletguide/03-wallet-project-overview.png)
 
-- **Name** — This will appear in WalletGuide and other SDKs using the WalletConnect API
-- **Link** — The homepage URL of your project
-- **Description** — A short description of your wallet
-- **Logo** — Upload your wallet's logo
+    <Callout type="info">
+      Listing your wallet in WalletGuide also unlocks Analytics for your project.
+    </Callout>
+  </Step>
 
-Click **"Continue"** to proceed.
+  <Step>
+    ### Start your listing
 
-    ![WalletGuide submission wizard Submit your listing step with test instructions](/images/cloud/5.png)
+    On the WalletGuide page, click **Start listing**. You can save your progress at any point with **Save and exit** and finish later.
 
-### Step 2 — Add wallet types
+    ![WalletGuide page with the Get your wallet listed heading and a Start listing button](/images/walletguide/04-walletguide-start-listing.png)
+  </Step>
 
-Select the wallet types that apply to your project and provide the required links for each:
+  <Step>
+    ### Describe your wallet
 
-- Mobile Wallet
-- Desktop Wallet
-- Web Wallet
-- Browser Extension
+    Fill in your wallet's details. This is what users see first in WalletGuide and when they connect to your wallet from an app.
 
-Click **"+ Add"** next to each applicable type to add its details. Click **"Continue"** when done.
+    * **Wallet name**: how your wallet appears in WalletGuide and in apps using the WalletConnect API
+    * **Website**: your wallet's official website
+    * **Description**: what your wallet does and who it's for, in one or two sentences
+    * **Logo**: upload your wallet's logo
 
-    ![Add wallet types step listing mobile, desktop, web and browser extension wallets](/images/cloud/6.png)
+    Click **Continue**.
 
-    ![Add wallet types step confirming the mobile wallet was added](/images/cloud/7.png)
+    ![Describe your wallet step with Wallet name, Website, Description and Logo fields](/images/walletguide/05-describe-your-wallet.png)
+  </Step>
 
-### Step 3 — Add chains
+  <Step>
+    ### Choose your wallet types
 
-Select all chains your project supports. You can search by name or browse by ecosystem (EVM, Solana, Cosmos, etc.). Toggle **"My wallet supports custom chains"** if applicable.
+    Add the types of wallet you offer: **Mobile wallet**, **Desktop wallet**, **Web wallet** or **Browser extension**. You need to add at least one, and you can add the rest later.
 
-Click **"Continue"** when done.
+    Click the **Add** button in the section for the wallet type you want to start with.
 
-    ![Add chains step with chain search and EVM, Solana and Cosmos groups](/images/cloud/8.png)
+    ![Add your wallet types step with sections for mobile, desktop, web wallet and browser extension](/images/walletguide/06-add-wallet-types.png)
+  </Step>
 
-### Step 4 — Submit your listing
+  <Step>
+    ### Add your wallet type details
 
-Add **Test instructions** to help the review team validate your WalletConnect integration. Clear test instructions help accelerate the review process.
+    Enter the details for the wallet type. In this example, we're adding a mobile wallet.
 
-Click **"Submit"** to send your listing for review.
+    For a mobile wallet, you need to provide:
 
-    ![Submit your listing step with the test instructions field and Submit button](/images/cloud/9.png)
+    * **Universal link**: how apps open your wallet from the same device
+    * **Download links**: at least one of your App Store or Google Play links
 
-## Review Timeline
+    The **Deep link** field is optional.
 
-After submitting, your listing will go through a QA review to verify your WalletConnect integration is working correctly.
+    ![Mobile wallet form with Universal link, Deep link, App Store and Google Play fields](/images/walletguide/07-add-mobile-wallet.png)
+  </Step>
 
-- **Initial review** takes **7–10 business days** on average. You can track the status in the **WalletGuide** tab of your project — it will show as **"In Review"** while pending.
-- **Once approved**, changes take approximately **24 hours** to go live on the production WalletGuide page.
+  <Step>
+    ### Save the wallet type
 
-If your submission is not accepted, the reason will be noted in the WalletGuide tab and in the notification email. You can make the necessary changes and resubmit at any time.
+    Click **Add mobile wallet** to save it. The wallet type now appears in its section with a summary of its settings.
+
+    ![Saved mobile wallet showing Link Mode on and Google Play](/images/walletguide/08-mobile-wallet-added.png)
+
+    Repeat steps 6 to 8 for any other wallet types you offer, then click **Continue**.
+  </Step>
+
+  <Step>
+    ### Add the chains you support
+
+    First, tell us whether your wallet supports custom chains:
+
+    * **Yes**: people can add networks that aren't on our list
+    * **No**: your wallet only works with the chains you select
+
+    Then select at least one chain. You can browse by ecosystem (EVM, Solana and others), use **Select all** for an entire ecosystem, or find a chain with the search bar. Click **Show** to see the individual chains in an ecosystem.
+
+    ![Add the chains you support step with the custom chains question and a list of chain ecosystems](/images/walletguide/09-add-chains.png)
+  </Step>
+
+  <Step>
+    ### Review and submit
+
+    The final step shows the details from each step of your listing. Click **Edit** next to any section to change it before you submit.
+
+    You can also add **testing instructions** to help our team validate your WalletConnect integration. Clear instructions help speed up the review.
+
+    When you're happy with your listing, click **Submit for review**.
+
+    ![Review and submit step summarising the description, wallet types, chains and custom chains, with a Submit for review button](/images/walletguide/10-review-and-submit.png)
+  </Step>
+
+  <Step>
+    ### You're done
+
+    Congratulations! Your WalletGuide listing has been sent to our team for review.
+  </Step>
+</Steps>
+
+## Review timeline
+
+After you submit, your listing goes through a QA review to check that your WalletConnect integration works correctly.
+
+* **Initial review** takes **7 to 10 business days** on average. You can track its status in the **WalletGuide** section of your project, where it shows as **"In Review"** while pending.
+* **Once approved**, changes take about **24 hours** to go live on WalletGuide.
+
+If your submission is not accepted, the reason is noted in the WalletGuide section of your project and in the notification email. You can make the changes and resubmit at any time.
 
 ## How do we test wallets?
 
-In order to offer a great user experience in our APIs and SDKs every Cloud submission goes through a QA process to make sure that the integration of the WalletConnect protocol is working correctly.
+To offer a great user experience in our APIs and SDKs, every submission goes through a QA process to make sure the WalletConnect protocol integration is working correctly.
 
 The following list details our QA flow and how to reproduce it:
 
-| Test Case                                     | Steps                                                                                           | Expected Results                                                                                      |
-|-----------------------------------------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| **Set Up**                                    | 1. Download the wallet  <br/> 2. Install the wallet app  <br/> 3. Sign up for an account  <br/> 4. Create one or more accounts | 1. N/A  <br/> 2. The app is installed  <br/> 3. I have an account  <br/> 4. I have one or more accounts |
-| **Connect to dapp via web browser**           | 1. Open the Reown connection page [lab.reown.com](https://lab.reown.com/) from a PC  <br/> 2. Press "Connect Wallet" and select Reown.  <br/> 3. Open the wallet app and scan QR code.  <br/> 4. Accept the connection request. | 1. The app is set up correctly  <br/> 2. A modal with wallet options appears  <br/> 3. A QR code is shown and scanned  <br/> 4. Connection established, wallet data displayed on site |
-| **Connect to dapp via mobile browser (Deep-link)** | 1. Open [lab.reown.com](https://lab.reown.com/) on mobile.  <br/> 2. Select a default option (e.g., Wagmi for EVM chains), click "Custom Wallet," enter wallet name and deep link, then add it. Press "Connect Wallet" and select the new wallet.  <br/> 3. Accept connection request in the wallet app. | 1. N/A  <br/> 2. A form appears to enter wallet data, new wallet option is visible.  <br/> 3. User is redirected to the wallet app, sees a connection request, and successfully connects. On Android, user is redirected back to the website. |
-| **Switch chains - dapp side**                 | 1. After connecting, click the modal button (top right of website).  <br/> 2. Click the first button in the modal to switch chains.  <br/> 3. Select a chain, close the modal, and press "Send Transaction." | 1. Modal with account info appears.  <br/> 2. A new view with supported chains appears.  <br/> 3. The transaction request in the wallet shows the correct chain. |
-| **Switch Chains - wallet side (if supported)** | 1. Check if wallet supports chain switching. If so, switch to a different chain. | 1. The chain change is reflected on the website. The first card displays the current chain ID. |
-| **Accounts Switching - wallet side**          | 1. Switch accounts in the wallet app. | 1. The account switch is reflected in the modal’s account view on the website. |
-| **Disconnect a wallet**                       | 1. Press "Disconnect" in the Wallet App (if available).  <br/> 2. Alternatively, press "Disconnect" from the dApp. | 1. The session disappears from both the dApp and Wallet App.  <br/> 2. The session disappears from both the dApp and Wallet App. |
-| **Verify API**                                | 1. Open [malicious-app-verify-simulation.vercel.app](https://malicious-app-verify-simulation.vercel.app/).  <br/> 2. Select a wallet-supported chain, press "Connect."  <br/> 3. Scan the QR code with the wallet. | 1. N/A  <br/> 2. A QR code modal appears.  <br/> 3. The wallet flags the site as malicious. |
-
+| Test Case                                          | Steps                                                                                                                                                                                                                                                                                                                    | Expected Results                                                                                                                                                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Set Up**                                         | 1. Download the wallet  <br /> 2. Install the wallet app  <br /> 3. Sign up for an account  <br /> 4. Create one or more accounts                                                                                                                                                                                        | 1. N/A  <br /> 2. The app is installed  <br /> 3. I have an account  <br /> 4. I have one or more accounts                                                                                                                                      |
+| **Connect to an app via web browser**              | 1. Open the Reown connection page [appkit-lab.reown.com](https://appkit-lab.reown.com/) from a PC  <br /> 2. Press "Connect Wallet" and select Reown.  <br /> 3. Open the wallet app and scan QR code.  <br /> 4. Accept the connection request.                                                                         | 1. The app is set up correctly  <br /> 2. A modal with wallet options appears  <br /> 3. A QR code is shown and scanned  <br /> 4. Connection established, wallet data displayed on site                                                        |
+| **Connect to an app via mobile browser (Deep-link)** | 1. Open [appkit-lab.reown.com](https://appkit-lab.reown.com/) on mobile.  <br /> 2. Select a default option (e.g., Wagmi for EVM chains), click "Custom Wallet," enter wallet name and deep link, then add it. Press "Connect Wallet" and select the new wallet.  <br /> 3. Accept connection request in the wallet app. | 1. N/A  <br /> 2. A form appears to enter wallet data, new wallet option is visible.  <br /> 3. User is redirected to the wallet app, sees a connection request, and successfully connects. On Android, user is redirected back to the website. |
+| **Switch chains - app side**                       | 1. After connecting, click the modal button (top right of website).  <br /> 2. Click the first button in the modal to switch chains.  <br /> 3. Select a chain, close the modal, and press "Send Transaction."                                                                                                           | 1. Modal with account info appears.  <br /> 2. A new view with supported chains appears.  <br /> 3. The transaction request in the wallet shows the correct chain.                                                                              |
+| **Switch Chains - wallet side (if supported)**     | 1. Check if wallet supports chain switching. If so, switch to a different chain.                                                                                                                                                                                                                                         | 1. The chain change is reflected on the website. The first card displays the current chain ID.                                                                                                                                                  |
+| **Accounts Switching - wallet side**               | 1. Switch accounts in the wallet app.                                                                                                                                                                                                                                                                                    | 1. The account switch is reflected in the modal's account view on the website.                                                                                                                                                                  |
+| **Disconnect a wallet**                            | 1. Press "Disconnect" in the Wallet App (if available).  <br /> 2. Alternatively, press "Disconnect" from the app.                                                                                                                                                                                                       | 1. The session disappears from both the app and Wallet App.  <br /> 2. The session disappears from both the app and Wallet App.                                                                                                                 |
+| **Verify API**                                     | 1. Open [malicious-app-verify-simulation.vercel.app](https://malicious-app-verify-simulation.vercel.app/).  <br /> 2. Select a wallet-supported chain, press "Connect."  <br /> 3. Scan the QR code with the wallet.                                                                                                     | 1. N/A  <br /> 2. A QR code modal appears.  <br /> 3. The wallet flags the site as malicious.                                                                                                                                                   |
 
 ### Chain Specific
 
 The following test cases only apply for wallets supporting a particular set of chains.
 
-<Tabs items={["EVM", "Solana"]}>
-<Tab value="EVM">
+<Tabs items={['EVM', 'Solana']}>
+  <Tab value="EVM">
+    | Test Case                             | Steps                                                                                                                  | Expected Results                                                                                                                                        |
+    | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Supporting personal\_sign**         | 1. Connect the wallet.<br />2. Press the "Sign Message" button.<br />3. Accept the signature request on the wallet.    | 1. N/A<br />2. A modal should popup on the wallet app requesting a signature.<br />3. Once accepted and signed, the hash should show up on the website. |
+    | **Supporting eth\_signTypedData\_v4** | 1. Connect the wallet.<br />2. Press the "Sign Typed Data" button.<br />3. Accept the signature request on the wallet. | 1. N/A<br />2. A modal should popup on the wallet app requesting a signature.<br />3. Once accepted and signed, the hash should show up on the website. |
+    | **Supporting eth\_sendTransaction**   | 1. Connect the wallet.<br />2. Press the "Send Transaction" button.                                                    | 1. N/A<br />2. A modal should popup on the wallet app requesting a signature.                                                                           |
+  </Tab>
 
-| Test Case                          | Steps                                                                 | Expected Results                                                      |
-|-------------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------|
-| **Supporting personal_sign**        | 1. Connect the wallet.<br/>2. Press the “Sign Message” button.<br/>3. Accept the signature request on the wallet. | 1. N/A<br/>2. A modal should popup on the wallet app requesting a signature.<br/>3. Once accepted and signed, the hash should show up on the website. |
-| **Supporting eth_signTypedData_v4** | 1. Connect the wallet.<br/>2. Press the “Sign Typed Data” button.<br/>3. Accept the signature request on the wallet. | 1. N/A<br/>2. A modal should popup on the wallet app requesting a signature.<br/>3. Once accepted and signed, the hash should show up on the website. |
-| **Supporting eth_sendTransaction**  | 1. Connect the wallet.<br/>2. Press the “Send Transaction” button. | 1. N/A<br/>2. A modal should popup on the wallet app requesting a signature. |
-
-
-</Tab>
-
-<Tab value="Solana">
-
-| Test Case                          | Steps                                                                                          | Expected Results                                                      |
-|-------------------------------------|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
-| **Supporting solana_signMessage**   | 1. Connect the wallet to [lab.reown.com/appkit/?name=solana](https://lab.reown.com/appkit/?name=solana).<br/>2. Press the "Sign Message" button.<br/>3. Accept the signature request on the wallet. | 1. N/A.<br/>2. A modal should pop up on the wallet app requesting a signature.<br/>3. Once accepted and signed, the hash should show up on the website. |
-| **Supporting solana_signTransaction** | 1. Connect the wallet to [lab.reown.com/appkit/?name=solana](https://lab.reown.com/appkit/?name=solana).<br/>2. Press the "Sign Transaction" button.<br/>3. Accept the signature request on the wallet. | 1. N/A.<br/>2. A modal should pop up on the wallet app requesting a signature.<br/>3. Once accepted and signed, the hash should show up on the website. |
-| **Supporting v0 Transactions**      | 1. Connect the wallet to [lab.reown.com/appkit/?name=solana](https://lab.reown.com/appkit/?name=solana).<br/>2. Press the "Sign Versioned Transaction" button.<br/>3. Accept the signature request on the wallet. | 1. N/A.<br/>2. A modal should pop up on the wallet app requesting a signature.<br/>3. Once accepted and signed, the hash should show up on the website. |
-
-
-</Tab>
+  <Tab value="Solana">
+    | Test Case                              | Steps                                                                                                                                                                                                                             | Expected Results                                                                                                                                          |
+    | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Supporting solana\_signMessage**     | 1. Connect the wallet to [appkit-lab.reown.com/appkit/?name=solana](https://appkit-lab.reown.com/appkit/?name=solana).<br />2. Press the "Sign Message" button.<br />3. Accept the signature request on the wallet.               | 1. N/A.<br />2. A modal should pop up on the wallet app requesting a signature.<br />3. Once accepted and signed, the hash should show up on the website. |
+    | **Supporting solana\_signTransaction** | 1. Connect the wallet to [appkit-lab.reown.com/appkit/?name=solana](https://appkit-lab.reown.com/appkit/?name=solana).<br />2. Press the "Sign Transaction" button.<br />3. Accept the signature request on the wallet.           | 1. N/A.<br />2. A modal should pop up on the wallet app requesting a signature.<br />3. Once accepted and signed, the hash should show up on the website. |
+    | **Supporting v0 Transactions**         | 1. Connect the wallet to [appkit-lab.reown.com/appkit/?name=solana](https://appkit-lab.reown.com/appkit/?name=solana).<br />2. Press the "Sign Versioned Transaction" button.<br />3. Accept the signature request on the wallet. | 1. N/A.<br />2. A modal should pop up on the wallet app requesting a signature.<br />3. Once accepted and signed, the hash should show up on the website. |
+  </Tab>
 </Tabs>
 
 ## FAQ
 
-<Accordions multiple>
+<Accordions>
 <Accordion title="What exactly should we set for the Reverse Domain field?">
-You should set the EIP-6963 RDNS (Reverse Domain Name System) value of your wallet.
-This value uniquely identifies your wallet and allows us to properly detect and discover it when it is installed in the user's browser.
+  You should set the EIP-6963 RDNS (Reverse Domain Name System) value of your wallet.
+  This value uniquely identifies your wallet and allows us to properly detect and discover it when it is installed in the user's browser.
 </Accordion>
 
 <Accordion title="What is the purpose of the reverse domain in the context of a browser extension?">
-In the context of a browser extension, the reverse domain (RDNS):
+  In the context of a browser extension, the reverse domain (RDNS):
 
-- Serves as a unique identifier for your wallet
-- Enables wallet discovery via the EIP-6963 standard
-- Allows our system to detect when your wallet extension is installed
+  * Serves as a unique identifier for your wallet
+  * Enables wallet discovery via the EIP-6963 standard
+  * Allows our system to detect when your wallet extension is installed
 
-Without the correct RDNS value, your wallet may not be discoverable.
+  Without the correct RDNS value, your wallet may not be discoverable.
 </Accordion>
 </Accordions>
 
-## What's Next?
+## What's next?
 
-Now depending on whether or not your submission met all parameters, you will receive an email from the WalletConnect team with the status of your submission. The **WalletGuide** tab of your project will also reflect the current status.
+You'll receive an email from the WalletConnect team with the status of your submission. The **WalletGuide** section of your project also shows the current status.
 
-    ![WalletGuide tab showing a submitted wallet listing with In Review status](/images/cloud/11.png)
+{/* TODO: add a screenshot of the WalletGuide section showing the "In Review" status from the new dashboard */}
 
-If your submission was not accepted, you can make the necessary changes and resubmit your project for review. The reason for rejection will be mentioned in the email and in the WalletGuide tab of your project.
+If your submission was not accepted, you can make the changes and resubmit your project for review. The reason is given in the email and in the WalletGuide section of your project.
 
-In case of any questions, feel free to ask on [Github Discussions](https://github.com/orgs/WalletConnect/discussions/categories/explorer-support)
+If you have any questions, ask on [GitHub Discussions](https://github.com/orgs/WalletConnect/discussions/categories/explorer-support).
