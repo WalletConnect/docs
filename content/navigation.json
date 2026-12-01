@@ -328,7 +328,8 @@
             {
               "group": "Features",
               "pages": [
-                "payments/direct-deposits"
+                "payments/direct-deposits",
+                "payments/guides/top-ups"
               ]
             },
             {
@@ -366,12 +367,6 @@
                 }
               ]
             }
-          ]
-        },
-        {
-          "group": "Guides",
-          "pages": [
-            "payments/guides/top-ups"
           ]
         },
         {
