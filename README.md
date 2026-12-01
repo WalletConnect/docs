@@ -20,32 +20,32 @@ The site is a static export (`output: 'export'`) served by Cloudflare Workers St
 
 - `out/`: every page, `/api/search.json`, `/llms*.txt`, the `.md` files, and OG images, all built by `pnpm build`.
 - `worker/index.ts`: runs in front of page URLs and handles the redirects from `redirects.json`, `/<page>.md`, and Markdown for clients sending `Accept: text/markdown`. Anything else is served straight from `out/`; unknown URLs get `out/404.html`.
-- Deploys: the `Deploy` GitHub Actions workflow (`.github/workflows/deploy.yml`) runs `wrangler deploy` on every push to `docs/v3`, served at `docs-next.walletconnect.com` (`main` and `docs.walletconnect.com` after the Mintlify cutover). Every PR gets a preview URL in a PR comment. `pnpm run deploy` deploys by hand. Don't also connect Cloudflare Workers Builds, or the two deployers overwrite each other.
+- Deploys: the `Deploy` GitHub Actions workflow (`.github/workflows/deploy.yml`) runs `wrangler deploy` on every push to `main`, served at `docs.walletconnect.com`. Every PR gets a preview URL in a PR comment. `pnpm run deploy` deploys by hand. Don't also connect Cloudflare Workers Builds, or the two deployers overwrite each other.
 
 ## Project layout
 
 | Path | What it is |
 | --- | --- |
 | `content/docs/**/*.mdx` | Pages. The file path is the URL (`content/docs/network/specs.mdx` → `/network/specs`; an `index.mdx` maps to its folder, so `content/docs/wallets/index.mdx` → `/wallets`). |
-| `content/navigation.json` | Sidebar and tabs. It uses the same schema as Mintlify's `docs.json` → `navigation`. |
+| `content/navigation.json` | Sidebar and tabs. It keeps the schema of Mintlify's `docs.json` → `navigation`. |
 | `content/snippets/` | Reusable MDX partials (formerly `/snippets`). |
 | `redirects.json` | Redirects, applied by the Cloudflare Worker (`worker/index.ts`). |
 | `openapi/*.json` | WalletConnect Pay OpenAPI specs, one per API version. |
 | `public/` | Images, logos, and other static files. |
-| `components/mintlify.tsx` | Mintlify-compatible components: `Card`, `CardGroup`, `Columns`, `Tabs`/`Tab`, `CodeGroup`, `Steps`/`Step`, `Note`/`Info`/`Tip`/`Warning`/`Check`/`Danger`, `Accordion`/`AccordionGroup`, `Frame`, `Tooltip`, `Expandable`, and the legacy `Table`. |
+| `components/mdx.tsx` | Every component available in MDX without an import. |
 | `lib/navigation.tsx` | Turns `navigation.json` into the Fumadocs page tree. |
 
 ## Writing docs
 
 - **New page:** create an `.mdx` file under `content/docs/`, then add its path to `content/navigation.json`. Pages that aren't in the navigation still build and can be reached by URL.
 - **Frontmatter:** `title`, `description`, `sidebarTitle` (the sidebar label), and `mode: frame` (a landing page with no title, TOC, or page actions).
-- **Components:** the Mintlify components listed above work without an import. So do `<Icon icon="..." />` (Font Awesome names), `<Mermaid>` (or a ```` ```mermaid ```` code block), `$$ LaTeX $$`, `<ChainList />`, `<WalletList />`, `<ProductCard />`, `<Container>`, and `<Title>`.
-- **Code block titles:** write ```` ```ts title="app.ts" ````. Inside `<CodeGroup>`, each title becomes a tab label.
-- **Snippets:** import them with `import Relay from "@/content/snippets/cloud/relay.mdx"` and render them with `<Relay components={props.components} />`. You have to pass `components` so the snippet can use the Mintlify components.
+- **Components:** use only the Fumadocs components registered in `components/mdx.tsx`. Mintlify syntax (`<Note>`, `<CardGroup>`, `<CodeGroup>`) breaks the build. [`AGENTS.md`](AGENTS.md#mdx-components) is the reference for every component and its props.
+- **Code block titles:** write ```` ```ts title="app.ts" ````. For code tabs, give each block `tab="..."`.
+- **Snippets:** import them with `import Relay from "@/content/snippets/cloud/relay.mdx"` and render them with `<Relay components={props.components} />`. You have to pass `components` so the snippet can use the MDX components.
 
 ### Navigation (`content/navigation.json`)
 
-| Mintlify concept | Rendered as |
+| `navigation.json` key | Rendered as |
 | --- | --- |
 | `tabs[]` | Navbar tabs |
 | `dropdowns[]` (Wallets → Web, Android, …) and `versions[]` | A switcher next to the tabs |

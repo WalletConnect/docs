@@ -1,6 +1,6 @@
 ---
 name: walletconnect-pay-docs-writing
-description: Write and review documentation for WalletConnect Pay products using Mintlify. Use when writing docs, creating SDK guides, writing overview pages, reviewing documentation, or when the user mentions docs, documentation, Mintlify, or technical writing for this project.
+description: Write and review documentation for WalletConnect Pay products on the Fumadocs docs site. Use when writing docs, creating SDK guides, writing overview pages, reviewing documentation, or when the user mentions docs, documentation, Fumadocs, or technical writing for this project.
 ---
 
 # WalletConnect Pay Documentation Writing
@@ -38,12 +38,12 @@ sidebarTitle: "Introduction"
 
 ## Components and Templates
 
-For Mintlify component usage (callouts, steps, cards, code groups, accordions, mermaid diagrams) and page templates (overview pages, SDK docs), see [references/components.md](references/components.md).
+For Fumadocs component usage (callouts, steps, cards, code tabs, accordions, mermaid diagrams) and page templates (overview pages, SDK docs), see [references/components.md](references/components.md). Mintlify components break the build.
 
 ## Code Blocks
 
 - Always specify language for syntax highlighting
-- Include a title (becomes filename display)
+- Name the file when it matters: ` ```ts title="app.ts" `
 - Keep code focused — show only relevant code
 - Use realistic placeholder values (`"your-api-key"`, not `"abc123"`)
 
@@ -55,8 +55,8 @@ Before publishing, verify:
 - No H1 in body; proper heading hierarchy (H2 → H3 → H4)
 - No first-person pronouns referring to WalletConnect
 - Code blocks have language and title
-- `<CodeGroup>` for multi-platform examples
+- Code blocks with `tab="..."` for multi-platform examples
 - `<Steps>` for sequential processes
-- `<AccordionGroup>` for FAQs
-- Callouts use appropriate types
+- `<Accordions>` for FAQs
+- Callouts use `<Callout type="info|warning|idea">`
 - Mermaid diagrams for complex flows

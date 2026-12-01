@@ -1,88 +1,100 @@
-# Mintlify Components & Page Templates
+# Fumadocs Components & Page Templates
+
+The site runs on Fumadocs. Use only the components below. They need no import and are registered in `components/mdx.tsx`. `AGENTS.md` → "MDX components" is the source of truth; if this file and `AGENTS.md` disagree, follow `AGENTS.md`.
+
+Mintlify components (`<Note>`, `<Warning>`, `<Info>`, `<Tip>`, `<Check>`, `<Danger>`, `<CardGroup>`, `<Columns>`, `<CodeGroup>`, `<AccordionGroup>`, `<Frame>`) break the build. Convert them when porting older content.
 
 ## Callouts
 
 | Type | Use Case |
 |------|----------|
-| `<Note>` | General supplementary information |
-| `<Warning>` | Breaking changes, deprecations |
-| `<Info>` | Important context or clarification |
-| `<Tip>` | Best practices, recommendations |
-| `<Check>` | Success states, completed steps |
-| `<Danger>` | Critical warnings, potential data loss |
-
-Custom callout:
+| `type="info"` | Context or clarification |
+| `type="warning"` | Anything that can break an integration or lose funds, breaking changes, deprecations |
+| `type="idea"` | Best practices, recommendations |
+| `type="success"` / `type="error"` | Success or failure states, sparingly |
 
 ```mdx
-<Callout icon="key" color="#FFC107" iconType="regular">Custom callout</Callout>
+<Callout type="warning" title="Breaking change">
+The v1 endpoint is removed on 2027-01-01.
+</Callout>
 ```
+
+Add `title` only when the callout needs a heading. Keep callouts short and don't stack several in a row.
 
 ## Steps
 
-Use `<Steps>` for sequential actions. Recommended for high-level/conceptual pages.
+Use `<Steps>` for sequential actions. Each `<Step>` opens with a `###` heading. There is no `title` prop.
 
 ```mdx
 <Steps>
-  <Step title="First Step">
+  <Step>
+    ### Install the SDK
     Content for step 1.
   </Step>
-  <Step title="Second Step">
+  <Step>
+    ### Configure the client
     Content for step 2.
   </Step>
 </Steps>
 ```
 
-Step properties: `title` (required), `icon` (optional), `stepNumber` (optional override).
+## Cards
 
-## Cards and Columns
-
-Use `<Columns>` with `<Card>` for CTAs. Prefer `cols={2}`.
+Always wrap cards in `<Cards>`, even a single one. Icons use `<Icon icon="..." />` with Font Awesome names.
 
 ```mdx
-<Columns cols={2}>
-  <Card title="Get started">
+<Cards>
+  <Card title="Get started" icon={<Icon icon="rocket" />} href="/payments/quickstart">
     Set up your project with the quickstart guide.
   </Card>
-  <Card title="API reference">
+  <Card title="API reference" icon={<Icon icon="code" />} href="/payments/api-reference">
     Explore endpoints, parameters, and examples.
   </Card>
-</Columns>
+</Cards>
 ```
 
-## Code Groups
+## Code tabs
 
-Use `<CodeGroup>` for multi-language/platform examples. Each code block needs a title.
+For multi-language or multi-platform code, give each code block a `tab` label. Don't wrap them in a component.
 
 ````mdx
-<CodeGroup>
-```javascript helloWorld.js
-console.log("Hello World");
+```kotlin tab="Kotlin"
+val client = WalletConnectPay(apiKey = "YOUR_API_KEY")
 ```
 
-```python hello_world.py
-print('Hello World!')
+```swift tab="Swift"
+let client = WalletConnectPay(apiKey: "YOUR_API_KEY")
 ```
-</CodeGroup>
 ````
 
-Add `dropdown` prop for dropdown menu instead of tabs: `<CodeGroup dropdown>`.
+For install commands, prefer a single ` ```npm ` block: it renders as npm, pnpm, Yarn and Bun tabs.
+
+For mixed content (prose plus code), use `<Tabs>`. Every `value` must match an entry in `items`:
+
+```mdx
+<Tabs items={["Kotlin", "Swift"]}>
+<Tab value="Kotlin">
+
+Prose and code, with blank lines around it so Markdown inside renders.
+
+</Tab>
+</Tabs>
+```
 
 ## Accordions
 
-Use `<AccordionGroup>` for FAQs.
+Use `<Accordions>` for FAQs. Always wrap `<Accordion>` in it.
 
 ```mdx
-<AccordionGroup>
+<Accordions multiple>
   <Accordion title="What networks does WalletConnect Pay support?">
     WalletConnect Pay currently supports Ethereum, Base, Optimism, Polygon, and Arbitrum.
   </Accordion>
   <Accordion title="How do I obtain an API key?">
     Fill out the contact form and the WalletConnect team will provide your API credentials.
   </Accordion>
-</AccordionGroup>
+</Accordions>
 ```
-
-Properties: `title` (required), `description`, `defaultOpen`, `icon`.
 
 ## Mermaid Diagrams
 
@@ -94,6 +106,14 @@ sequenceDiagram
     SDK->>Wallet: PaymentOptions
     Wallet->>SDK: confirmPayment()
     SDK->>Wallet: PaymentResult
+```
+
+## Images
+
+Use Markdown images with descriptive alt text, stored under `public/images/`:
+
+```mdx
+![Payment confirmation screen in the wallet](/images/payments/confirm.png)
 ```
 
 ## Page Templates
@@ -117,16 +137,16 @@ sidebarTitle: "Introduction"
 
 [High-level flow - consider <Steps> or Mermaid diagram]
 
-## Get Started
+## Get started
 
-<Columns cols={2}>
-  <Card title="For PSPs" icon="building" href="/psp-guide">
+<Cards>
+  <Card title="For PSPs" icon={<Icon icon="building" />} href="/payments/psp-guide">
     Integrate WalletConnect Pay into your payment stack.
   </Card>
-  <Card title="For Wallets" icon="wallet" href="/wallet-guide">
+  <Card title="For Wallets" icon={<Icon icon="wallet" />} href="/payments/wallet-guide">
     Enable payments for your wallet users.
   </Card>
-</Columns>
+</Cards>
 ```
 
 ### Technical/SDK Page
@@ -140,9 +160,9 @@ sidebarTitle: "Kotlin"
 
 [One-line description]
 
-<Warning>
+<Callout type="warning">
 Important notice about prerequisites or upcoming changes.
-</Warning>
+</Callout>
 
 ## Requirements
 
@@ -156,13 +176,13 @@ Important notice about prerequisites or upcoming changes.
 
 [Init code + explanation]
 
-### Configuration Parameters
+### Configuration parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `apiKey` | `String` | Yes | Your WalletConnect Pay API key |
 
-## Payment Flow
+## Payment flow
 
 ```mermaid
 sequenceDiagram
@@ -171,19 +191,21 @@ sequenceDiagram
 ```
 
 <Steps>
-  <Step title="Get Payment Options">
+  <Step>
+    ### Get payment options
     Code and explanation.
   </Step>
-  <Step title="Confirm Payment">
+  <Step>
+    ### Confirm payment
     Code and explanation.
   </Step>
 </Steps>
 
-## Complete Example
+## Complete example
 
 [Full working code]
 
-## Error Handling
+## Error handling
 
 [Error types table]
 
@@ -191,11 +213,11 @@ sequenceDiagram
 
 [Common issues]
 
-## Frequently Asked Questions
+## Frequently asked questions
 
-<AccordionGroup>
+<Accordions>
   <Accordion title="Common question?">
     Answer.
   </Accordion>
-</AccordionGroup>
+</Accordions>
 ````
