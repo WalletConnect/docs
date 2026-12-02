@@ -1,0 +1,239 @@
+---
+title: "Account top-ups with Direct Deposits"
+sidebarTitle: "Account top-ups"
+description: "Let any customer fund their account balance with stablecoins from a wallet, exchange or custody account, and credit each top-up automatically."
+---
+
+This guide shows you how to build account top-ups on WalletConnect Pay with [Direct Deposits](/payments/direct-deposits). Your customers add funds to a balance on your platform, such as a neobank account, a card, a brokerage or a gaming wallet, from wherever they hold stablecoins:
+
+- **Consumers** paying from a self-custody wallet or an exchange account.
+- **Businesses** funding a treasury or operating balance.
+- **Institutions** sending from a custody platform behind approval rules.
+
+Every top-up is a WalletConnect Pay payment with its own one-time deposit address and an exact amount. The transfer matches itself to the top-up, the sender is screened, and the funds settle to your address. You credit the customer's balance when the payment succeeds.
+
+## How a top-up works
+
+```mermaid
+sequenceDiagram
+    participant C as Customer
+    participant P as Your platform
+    participant API as WalletConnect Pay API
+    participant D as Deposit page
+
+    C->>P: Request a $50 top-up
+    P->>P: Save top-up as pending
+    P->>API: POST /v1/payments (referenceId = top-up ID)
+    API-->>P: { paymentId, gatewayUrl, expiresAt }
+    P-->>C: Deposit page link
+    C->>D: Open link: address, exact amount, timer
+    C->>D: Send from wallet, exchange or custody account
+    API-->>P: payment.processing (transfer seen on-chain)
+    API-->>P: payment.succeeded (matched and screened)
+    P->>P: Credit balance once
+    API-->>P: payment.settled (funds at your address)
+```
+
+## Choose a flow for each customer
+
+The deposit page works for every customer. The only choices are which link you send and how long the top-up stays open.
+
+| Customer | Where the funds are | Link to send | Expiry |
+|---|---|---|---|
+| **Consumer, self-custody** | A self-custody wallet | `gatewayUrl`: the customer can connect a wallet or switch to the deposit address | Default (15 minutes) |
+| **Consumer, exchange** | An exchange account | Deposit page | Default, or longer for exchanges with withdrawal checks |
+| **Business** | A company wallet or exchange account | Deposit page | Long enough for internal sign-off |
+| **Institution** | A custody platform | Deposit page | Long enough for the custody approval policy |
+
+Custody platforms send to an address but can't scan a QR code or connect a wallet. Send institutions straight to the deposit page and give their operations team time to approve the transfer.
+
+## Prerequisites
+
+- A WalletConnect Pay account with an API key. Start with a test key (`wcp_test_…`); see [Test mode](/payments/test-mode).
+- A backend server. Every API call in this guide is server-side so your API key stays secret.
+- An HTTPS endpoint for [webhooks](/payments/webhooks).
+
+## Build the top-up flow
+
+<Steps>
+<Step>
+### Set up a merchant and settlement
+
+Do this once. Create a merchant that represents your platform, then register the token and address you want top-ups to settle to, for example USDC on Base. Follow steps 1 to 4 of the [Merchant API quickstart](/payments/merchant/quickstart).
+
+```bash
+export WCP_API_KEY="wcp_test_…"
+export WCP_MERCHANT_ID="mrch_…"
+```
+
+</Step>
+
+<Step>
+### Record the top-up
+
+When a customer asks to top up, save the request in your database before you call the API. Its ID becomes the payment's `referenceId`, so every webhook points straight back to the customer to credit.
+
+```typescript title="topups.ts"
+const topUp = await db.topUps.insert({
+  id: crypto.randomUUID(),
+  customerId: customer.id,
+  amountCents: 5000, // $50.00
+  status: 'pending',
+});
+```
+
+</Step>
+
+<Step>
+### Create the payment
+
+Create one payment per top-up. `amount.value` is in minor units, so `"5000"` is $50.00. Set `expiresAt` (Unix seconds) when the sender needs more than the default 15 minutes, for example a business or a custody platform with approvals.
+
+```typescript title="topups.ts"
+const ONE_HOUR = 60 * 60;
+
+const response = await fetch('https://api.pay.walletconnect.com/v1/payments', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Api-Key': process.env.WCP_API_KEY,
+    'Merchant-Id': process.env.WCP_MERCHANT_ID,
+  },
+  body: JSON.stringify({
+    referenceId: topUp.id,
+    amount: { unit: 'iso4217/USD', value: String(topUp.amountCents) },
+    // Omit for consumers paying from a wallet; the default is 15 minutes.
+    expiresAt: Math.floor(Date.now() / 1000) + ONE_HOUR,
+  }),
+});
+
+const { paymentId, gatewayUrl, expiresAt } = await response.json();
+
+await db.topUps.update(topUp.id, { paymentId, expiresAt });
+```
+
+See [Create a payment](/payments/api-reference/latest/post-v1-payments) for every field.
+
+</Step>
+
+<Step>
+### Send the customer to the deposit page
+
+Build the deposit page URL from the `paymentId`. It skips wallet connection and shows the deposit address, the exact amount and a timer.
+
+```typescript title="topups.ts"
+const depositUrl = `https://pay.walletconnect.com/deposit/?pid=${paymentId}`;
+```
+
+Use it in the way that fits the customer:
+
+- **In your app or website:** redirect or open the link when the customer confirms the top-up.
+- **Businesses and institutions:** send the link by email or show it in your dashboard, so whoever approves the transfer sees the address and amount in one place.
+- **Consumers who may hold funds in a wallet:** send `gatewayUrl` instead. The payment page lets them connect a wallet or choose the deposit address.
+
+<Callout type="warning">
+Each deposit address belongs to one top-up. Tell customers not to save it or send to it again, and create a new top-up every time. Some exchanges subtract their withdrawal fee from the amount sent, so remind customers to make sure the exact amount arrives.
+</Callout>
+
+</Step>
+
+<Step>
+### Credit the balance
+
+Subscribe your endpoint to payment events in the dashboard. Credit the customer when `data.status` first becomes `succeeded`, whatever the event type: a `payment.settled` can arrive before the `payment.succeeded` it supersedes.
+
+```typescript title="webhook.ts"
+export async function handlePaymentEvent(event: PaymentEvent) {
+  // Verify the signature first; see /payments/webhooks.
+  if (await db.processedEvents.has(event.id)) return; // at-least-once delivery
+
+  const payment = event.data;
+  const topUp = await db.topUps.findById(payment.reference_id);
+  if (!topUp) return;
+
+  // Drop stale events. A top-up with no version yet has lastVersion === null.
+  if (topUp.lastVersion !== null && payment.payment_state_version <= topUp.lastVersion) return;
+
+  await db.transaction(async (tx) => {
+    await tx.topUps.update(topUp.id, { lastVersion: payment.payment_state_version });
+
+    if (payment.status === 'processing') {
+      await tx.topUps.update(topUp.id, { status: 'confirming' });
+    }
+
+    // payment.live is false for test payments: credit a sandbox balance there, never a real one.
+    if (payment.status === 'succeeded' && payment.live && topUp.status !== 'credited') {
+      await tx.balances.credit(topUp.customerId, topUp.amountCents);
+      await tx.topUps.update(topUp.id, {
+        status: 'credited',
+        txId: payment.success.tx_id,
+        sender: payment.processing.buyer_caip10,
+      });
+    }
+
+    if (['failed', 'expired', 'cancelled'].includes(payment.status)) {
+      await tx.topUps.update(topUp.id, { status: payment.status });
+    }
+  });
+
+  await db.processedEvents.add(event.id);
+}
+```
+
+- **`processing`** means the transfer is on-chain but not final. Show it as "Confirming" so the customer knows it arrived, but don't credit yet.
+- **`succeeded`** means the transfer matched the top-up and the payment is complete. Credit once.
+- **`expired`** means nothing arrived before the timer ended. Offer the customer a new top-up.
+
+As a fallback for missed webhooks, poll [`GET /v1/payments/{id}/status`](/payments/api-reference/latest/get-v1-payments-id-status) for top-ups that are still pending, and stop when `isFinal` is `true`. Read [Webhooks](/payments/webhooks) for signature verification, retries and the version guard.
+
+</Step>
+
+<Step>
+### Test, then go live
+
+Run the whole flow with your test key. Test payments go through created, processing and succeeded without moving funds, and their `txId` is `test:{paymentId}`. When the flow works, switch to a live key (`wcp_…`) and create your merchant and settlement again in live mode.
+
+</Step>
+</Steps>
+
+## Reconcile top-ups
+
+Each deposit appears in the Merchant Dashboard next to wallet-connected payments, labeled with the route it took. For every top-up you get:
+
+- The sender address (`buyer_caip10` in webhooks)
+- The transaction hash (`tx_id`)
+- The amount sent and the amount settled after fees
+- The sender's sanctions screening result (OFAC, EU, UK and UN lists)
+
+Because your top-up ID is the `referenceId`, you can match each deposit to a customer and a balance change without comparing amounts or timestamps.
+
+## FAQ
+
+<Accordions>
+  <Accordion title="Can a customer reuse a deposit address for their next top-up?">
+    No. Each address belongs to one payment. Create a new top-up, and a new payment, every time.
+  </Accordion>
+  <Accordion title="Do customers need to connect a wallet?">
+    No. Customers send the exact amount from any wallet, exchange or custody account. Those with a self-custody wallet can still connect it if you send them `gatewayUrl`.
+  </Accordion>
+  <Accordion title="Does WalletConnect Pay hold the funds?">
+    No. Funds settle straight to the address you registered for your merchant.
+  </Accordion>
+  <Accordion title="When should I credit the customer?">
+    When the payment status is `succeeded`. Don't credit on `processing`: the transfer is on-chain but not final yet.
+  </Accordion>
+</Accordions>
+
+## Next steps
+
+<Cards>
+  <Card title="Direct Deposits" icon={<Icon icon="building-columns" />} href="/payments/direct-deposits">
+    How deposit addresses work and what you get for each deposit.
+  </Card>
+  <Card title="Webhooks" icon={<Icon icon="bell" />} href="/payments/webhooks">
+    Verify signatures, handle retries and process events in order.
+  </Card>
+  <Card title="Token and chain coverage" icon={<Icon icon="coins" />} href="/payments/token-and-chain-coverage">
+    The tokens and chains customers can top up with.
+  </Card>
+</Cards>
