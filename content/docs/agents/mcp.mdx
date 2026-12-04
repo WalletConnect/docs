@@ -133,7 +133,7 @@ Two layers protect you. The server's policy blocks anything outside its limits b
 
 | Guardrail | Value |
 | --- | --- |
-| Max per transaction | 0.05 ETH · 0.1 BNB · 50 USDC · 0.0005 WBTC · 0.5 SPCXON |
+| Max per transaction | 0.05 ETH · 0.1 BNB · 50 USDC · 0.0005 WBTC · 0.5 SPCXON · 0.75 SOL |
 | Tokens | Only the listed assets below. A token without a cap can't be moved. |
 | Approvals | Exact amount only, and only to contracts in the protocol's manifest (the Uniswap router). Never unlimited. |
 | Swap slippage | 0.5% by default, 1% at most |
@@ -184,7 +184,7 @@ Each user has an audit log on the server. It records every action prepared, conf
 
 ### Action chains
 
-Transfers, swaps and balances work on these chains. Solana supports SOL transfers and balances only.
+Transfers, swaps and balances work on these chains. Solana supports SOL and USDC transfers and balances only, with no swaps.
 
 | Chain | CAIP-2 | Native asset | Transfers and swaps (Uniswap V3) |
 | --- | --- | --- | --- |
@@ -193,9 +193,9 @@ Transfers, swaps and balances work on these chains. Solana supports SOL transfer
 | Optimism | `eip155:10` | ETH | ETH, USDC, WBTC |
 | Arbitrum | `eip155:42161` | ETH | ETH, USDC, WBTC |
 | BNB Chain | `eip155:56` | BNB | BNB, USDC |
-| Solana | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | SOL | SOL transfers only, no swaps |
+| Solana | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | SOL | SOL, USDC transfers only, no swaps |
 
-Tools called without a `chain` use Base. SPCXON is Ondo's tokenized SpaceX, available on Ethereum only. Swaps quote all four Uniswap fee tiers and use the best one for each trade.
+Tools called without a `chain` use Base. A Solana address is case-sensitive, so use it exactly as written. SPCXON is Ondo's tokenized SpaceX, available on Ethereum only. Swaps quote all four Uniswap fee tiers and use the best one for each trade.
 
 <Callout type="info">
 USDC on BNB Chain is Binance-Peg USDC (`0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d`), which uses **18 decimals**, not the 6 of Circle's USDC on the other chains. Amounts are always whole units, so "5 USDC" means the same on every chain; the server applies each token's own decimals.
@@ -222,7 +222,7 @@ Any WalletConnect-compatible wallet works. Balances, prices and quotes come from
 | `wallet_status` | Accounts, wallet name, session expiry and open actions. Waits while a pairing is pending. | No |
 | `wallet_disconnect` | Ends the session and cancels queued steps | No |
 | `get_portfolio` | Every token the wallet holds on a chain, or on `all` of them, with USD prices and values | No |
-| `send_transfer` | Prepares a native (ETH, BNB on BNB Chain, or SOL on Solana) or ERC-20 transfer | Yes |
+| `send_transfer` | Prepares a native (ETH, BNB on BNB Chain, or SOL on Solana) or token transfer (ERC-20, or USDC on Solana) | Yes |
 | `swap_assets` | Which assets can be swapped on which chains | No |
 | `swap_quote` | Uniswap V3 quote between two listed assets | No |
 | `swap_execute` | Prepares an exact-amount approval and the swap as one action, checked against the chain first | Yes |
@@ -310,7 +310,7 @@ Errors are `{ error: { code, message, issues? } }`.
 
 ## Not supported yet
 
-Lending, sign-in with Ethereum (SIWE), per-user enablement of protocols, limits in USD, bridging, a local stdio server, swaps on Solana, SPL token transfers, and transfers or swaps on the read-only chains, including Tron.
+Lending, sign-in with Ethereum (SIWE), per-user enablement of protocols, limits in USD, bridging, a local stdio server, swaps on Solana, SPL token transfers other than USDC, and transfers or swaps on the read-only chains, including Tron.
 
 ## FAQ
 
