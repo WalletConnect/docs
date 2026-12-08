@@ -162,5 +162,9 @@
   {
     "source": "/payments/api-reference/latest/:slug*",
     "destination": "/payments/api-reference/2026-02-18/:slug*"
+  },
+  {
+    "source": "/wallets/walletguide/certified",
+    "destination": "/wallets/walletguide/membership"
   }
 ]

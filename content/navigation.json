@@ -80,7 +80,7 @@
                 "wallets/walletguide/submit-chain",
                 "wallets/walletguide/chain-list",
                 "wallets/walletguide/explorer-api",
-                "wallets/walletguide/certified"
+                "wallets/walletguide/membership"
               ]
             },
             {
@@ -281,7 +281,8 @@
           "group": "Participants",
           "pages": [
             "network/service-nodes",
-            "network/wallets"
+            "network/wallets",
+            "network/membership"
           ]
         },
         {
