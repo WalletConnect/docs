@@ -1,0 +1,268 @@
+---
+title: "Verify v4 domain verification"
+sidebarTitle: "Domain verification"
+description: "Prove that your app controls its domain, sign its requests with App Signatures, and keep the verification healthy."
+noindex: true
+---
+
+<Callout type="warning" title="Preview: not generally available">
+Verify v4 is a preview. Domain verification and App Signatures are not generally available yet, and the formats, limits and timings on this page can still change. This page is unlisted until launch.
+</Callout>
+
+With Verify v4, wallets show your app's domain on its connection and signature requests only when two things are true:
+
+- **Your domain is verified.** The domain publishes a document that names your WalletConnect organization and your public signing keys, plus a DNS TXT record with the document's hash. WalletConnect checks both when you enrol and keeps checking them.
+- **Your requests carry an App Signature.** Your backend signs each request with a key from that document. The Relay checks the signature before it delivers the request, and the wallet checks that it matches the message it decrypted.
+
+Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your reviewed name, icon and a checkmark (**Business verified**).
+
+## What to publish
+
+You publish two things. Both are required, when you enrol and at every re-check, so changing what your domain vouches for takes both your web host and your DNS zone. Someone who briefly controls only one of them can't change it.
+
+### The document
+
+Serve this JSON at `https://<domain>/.well-known/wc-domain-verify.json`, with a `200` response:
+
+```json title="wc-domain-verify.json"
+{
+  "allowed_organizations": ["wc_domain_verification_organization_0123abcd..."],
+  "allowed_projects": ["wc_proj_..."],
+  "keys": [
+    {
+      "kty": "EC",
+      "crv": "P-384",
+      "alg": "ES384",
+      "kid": "2026-12",
+      "x": "...",
+      "y": "..."
+    }
+  ]
+}
+```
+
+| Field | Required | What it holds |
+| --- | --- | --- |
+| `allowed_organizations` | Yes | 1 to 32 domain verification IDs, each `wc_domain_verification_organization_` followed by letters, digits, `_` or `-`. Copy your organization's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com). Several organizations can share a domain, which also lets you move a domain to another organization without downtime. |
+| `allowed_projects` | No | Up to 256 project IDs (`wc_proj_...`, or a legacy 32-character hex project ID), to limit the domain to those projects. |
+| `keys` | Yes | Up to 16 public JWKs, of either kind below. Use `[]` to publish no keys. |
+
+Each key is one of:
+
+- **ES384:** `"kty": "EC"`, `"crv": "P-384"`, `x` and `y`, and `"alg": "ES384"` if `alg` is set. P-256 (ES256) keys are refused.
+- **ML-DSA-44** (post-quantum, RFC 9964): `"kty": "AKP"`, `"alg": "ML-DSA-44"` (required), and `pub`, the 1312-byte public key as unpadded base64url.
+
+The whole document is refused if anything in it is invalid, including a key with a private member (`d`, `priv`) or one `kid` used for two keys. Unknown members are ignored.
+
+### The DNS TXT record
+
+Add a TXT record at `_wc_domain_verify.<domain>` holding the SHA-256 of the document's exact bytes, as unpadded base64url:
+
+```bash
+_wc_domain_verify.app.example.com.  TXT  "sha256=UIDJe9ZAaFiScnCO2JoiCdr5nWCvQ8x7j7vVIqbx-OA"
+```
+
+The record holds only the hash: keys and organizations come from the document. You can have several TXT records at that name, and one matching is enough. That is what lets you change the document safely ([below](#change-the-document-safely)).
+
+<Callout type="warning">
+The hash covers the bytes your server sends, so any change to the file, even whitespace or a re-format by your host, needs a new TXT value.
+</Callout>
+
+### Compute the hash
+
+Hash the document as your server serves it. This works on macOS and Linux:
+
+```bash
+curl -s https://app.example.com/.well-known/wc-domain-verify.json \
+  | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '='
+```
+
+To hash a local file before you upload it, pipe the file instead: `openssl dgst -sha256 -binary < wc-domain-verify.json | openssl base64 -A | tr '+/' '-_' | tr -d '='`. Put `sha256=` in front of the output to get the TXT value.
+
+To see which TXT values DNS serves right now:
+
+```bash
+dig +short TXT _wc_domain_verify.app.example.com
+```
+
+## Enrol your domain
+
+1. Generate a signing key on your backend, ideally in a KMS or HSM. Never put the private key in a frontend.
+2. Add the domain to your project's domain allowlist in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), then copy your organization's domain verification ID from the domain's page.
+3. Publish the document and its TXT record.
+4. Click **Refresh** on the domain's page. WalletConnect reads the document and the TXT record.
+5. Wait for the 24-hour hold to pass.
+
+### The 24-hour hold
+
+Your organization joining the domain, and every new key, start a **24-hour hold**. During the hold, WalletConnect reads the document again at three random times, one in each 8-hour slice, and once more at the end. Every read must still find the document, a matching TXT record, your organization and the key. If one doesn't, the hold is cancelled and you have to click **Refresh** again.
+
+The hold stops someone who controls your DNS or hosting for a few minutes from adding their own key or organization: the hijack would have to last the whole 24 hours, unnoticed. Every organization on the domain is notified of each change, including a new key or organization, so an owner sees a change it didn't make.
+
+While the hold runs, the domain is **pending**, and a signature by a held key is refused (`key_not_yet_valid`). Deploy signing after the hold ends. When it ends, the domain is **verified**.
+
+Clicking **Refresh** again during a hold doesn't restart it.
+
+### Refresh errors
+
+| Error | Fix |
+| --- | --- |
+| `document_not_found` | `https://<domain>/.well-known/wc-domain-verify.json` must answer `200`. |
+| `txt_missing` | Add the TXT record at `_wc_domain_verify.<domain>`, and wait for DNS. |
+| `txt_mismatch` | No TXT record matches the document's bytes. The error shows the `sha256=...` value WalletConnect expects for the document it fetched: add a TXT record with that value. Your host may re-format or compress the file, so always hash what it serves. |
+| `invalid_document` | Something other than the keys is malformed, such as an organization ID or a limit. |
+| `invalid_keys` | A key isn't a valid ES384 or ML-DSA-44 public JWK, has a private member, or shares its `kid` with another key. |
+| `organization_not_allowed` | Your organization's domain verification ID isn't in `allowed_organizations`. |
+| `domain_flagged` | WalletConnect flags the domain as a scam or a look-alike. Its first verification waits for WalletConnect's review. |
+
+## Re-checks and lapses
+
+WalletConnect re-reads every verified domain:
+
+- weekly;
+- daily for 7 days after a key passes its hold, and daily for the first 30 days after the domain's first key passes its hold;
+- hourly for 24 hours after your own Refresh drops a key or an organization;
+- daily while the document is gone.
+
+What a re-check does:
+
+- **It never adds anything.** New keys and organizations are only picked up when you click **Refresh**.
+- **A document that drops an active key or an allowed organization, doesn't parse, or doesn't match any TXT record blocks the domain.** WalletConnect treats it as a possible hijack. While a domain is blocked, the Relay refuses every request that claims it, and every organization on it is notified. To resume, serve a document and TXT record that list every allowed organization and active key again, then click **Resume**: the domain unblocks after a 1-hour countdown that any allowed organization can cancel.
+- **A document that is gone lapses the keys.** When 4 re-checks in a row, spread over at least 3 days, find the document definitely gone (a `404` or `410`, a host that doesn't resolve, or no TXT record), the domain's keys stop working. If the same document comes back later, the keys work again with no new hold. Timeouts, `5xx` responses and DNS failures never count toward a lapse.
+
+To remove a key or an organization, change the document and click **Refresh** yourself: your own Refresh applies the change at once and never blocks. Don't leave a removal for the re-check to find.
+
+## Change the document safely
+
+Because a re-check that finds a document not matching any TXT record blocks the domain, change the document in this order:
+
+<Steps>
+  <Step>
+    ### Add a TXT record for the new document
+
+    Compute the hash of the new document and add a second TXT record at `_wc_domain_verify.<domain>` with its `sha256=...` value. Keep the old record: it still vouches for the document you serve now.
+  </Step>
+  <Step>
+    ### Wait for DNS
+
+    Wait until `dig +short TXT _wc_domain_verify.<domain>` shows the new value next to the old one.
+  </Step>
+  <Step>
+    ### Replace the document
+
+    Serve the new `wc-domain-verify.json`. Both the old and the new document now have a matching TXT record, so a re-check at any moment passes.
+  </Step>
+  <Step>
+    ### Click Refresh
+
+    Click **Refresh** on the domain's page. Your Refresh applies the change: removed keys and organizations drop at once, and new ones start their 24-hour hold. If it fails with `txt_mismatch`, add the TXT value the error shows.
+  </Step>
+  <Step>
+    ### Remove the old TXT record
+
+    Once the Refresh succeeds, delete the old TXT record.
+  </Step>
+</Steps>
+
+<Callout type="idea">
+The domain's page in the Dashboard has a guided **Change your document** flow: paste, upload or link the new document, and it computes the TXT value to add, walks you through these steps, and checks whether DNS serves the new value yet.
+</Callout>
+
+## Rotate a key
+
+Overlap the old and the new key so signing never stops:
+
+1. **Add** the new public key next to the old one, publish the document following [Change the document safely](#change-the-document-safely), and click **Refresh**. The new key starts its 24-hour hold, and the old one keeps working.
+2. **Wait** for the hold to end, with the document and TXT record in place the whole time. A read that doesn't list the new key cancels its hold.
+3. **Switch** your backend to the new private key.
+4. **Remove** the old key from the document, the same way, and click **Refresh** right away. Your Refresh drops the old key at once.
+5. **Delete** the old private key.
+
+If a private key leaks, do step 4 at once: the key stops working within seconds of your Refresh. Until a new key passes its hold, your app's requests go out unsigned. Keep a second, unused key in the document ahead of time so you can switch to it with no hold.
+
+To move to post-quantum signatures, rotate from an ES384 key to an ML-DSA-44 key the same way.
+
+## App Signatures
+
+Your backend signs every connection and signature request your app sends through WalletConnect. The signature is a short-lived JWT:
+
+| Claim or header | Value |
+| --- | --- |
+| `alg` (header) | `ES384` or `ML-DSA-44`, matching the key. |
+| `kid` (header) | The signing key's RFC 7638 thumbprint. The `kid` you gave the key in the document doesn't count: the Relay and wallets refuse any other value. |
+| `iss` | Your domain, as a bare lowercase hostname such as `app.example.com` (punycode for non-ASCII names). It must match the page's `Origin`. |
+| `sub` | The SHA-256 of the message's exact plaintext bytes, as unpadded base64url. |
+| `exp` | Unix seconds, about 2 minutes ahead. The Relay accepts at most 10 minutes ahead, and allows 60 seconds of clock skew. |
+| `cnx` | WalletConnect v3 only: the connection the message is for, so the signature can't be replayed on another connection. |
+
+<Callout type="warning">
+Your backend is the security boundary. Anyone who gets it to sign a request gets your verified domain on that request. Sign only for a signed-in user, check the call's `Origin`, and allowlist the methods, chains, contracts and recipients your app uses. Never sign whatever the frontend sends.
+</Callout>
+
+### The `@walletconnect/app-signature` helper
+
+`@walletconnect/app-signature` is a Node.js helper for your backend. It generates keys, writes the document and prints its TXT value, signs requests after checking them against your policy (and sets `kid` to the key's thumbprint for you), and verifies signatures the way the Relay does for troubleshooting. It also works with a key kept in a KMS, through a signing callback.
+
+```bash
+npx wc-app-signature keygen --kid 2026-12 --out ./keys
+npx wc-app-signature document --org wc_domain_verification_organization_0123... \
+  --domain app.example.com --out wc-domain-verify.json keys/2026-12.public.jwk.json
+npx wc-app-signature txt wc-domain-verify.json --domain app.example.com
+```
+
+```typescript title="server.ts"
+import { basicPolicy, createAppSigner, handleSignRequest } from "@walletconnect/app-signature";
+
+const signer = createAppSigner<{ userId: string }>({
+  domain: "app.example.com",
+  key: JSON.parse(process.env.APP_SIGNATURE_PRIVATE_JWK!),
+  policy: basicPolicy({
+    chains: ["eip155:1"],
+    methods: { personal_sign: true },
+  }),
+});
+
+app.post("/api/wc-app-signature", express.json({ limit: "300kb" }), async (req, res) => {
+  const { status, body } = await handleSignRequest(signer, req.body, {
+    user: await sessionUser(req), // undefined when signed out: nothing is signed
+    origin: req.get("origin"),
+  });
+  res.set("cache-control", "no-store").status(status).json(body);
+});
+```
+
+### Connect the SDK
+
+Pass an `appSignature` callback that calls your backend. Start the client with it only once the user is signed in to your app:
+
+```typescript title="app.ts"
+const client = await SignClient.init({
+  projectId: "YOUR_PROJECT_ID",
+  metadata,
+  appSignature: {
+    callback: async ({ requestJson, cnx }) => {
+      const res = await fetch("/api/wc-app-signature", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ requestJson, ...(cnx && { cnx }) }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.reason ?? `HTTP ${res.status}`);
+      return { appSignature: body.appSignature };
+    },
+  },
+});
+```
+
+AppKit, `UniversalProvider` and `EthereumProvider` take the same `appSignature` option. If the callback throws, the call fails and nothing is sent unsigned.
+
+Once a connection carries a signature, every later message on it must be signed by the same domain, so keep the callback on for the whole session.
+
+## Require App Signatures
+
+Once the domain is verified and every frontend on it signs, turn on **Require App Signatures** on the domain's page. The Relay then refuses unsigned requests from pages on your domain (`app_signature_required`), so a phishing kit can't send unsigned requests that claim your domain.
+
+- Turning it on applies at once. Turning it off takes 24 hours, so a hijacked Dashboard account or a hosting compromise can't switch it off quickly.
+- If any organization on the domain requires signatures, the domain requires them.
+- **Connection requests must be signed too** is a separate switch, off by default. While it is off, an unsigned connection request still goes through, without your domain, and the session's later requests must be signed.
