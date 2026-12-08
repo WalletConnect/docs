@@ -27,7 +27,7 @@ Serve this JSON at `https://<domain>/.well-known/wc-domain-verify.json`, with a 
 ```json title="wc-domain-verify.json"
 {
   "allowed_organizations": ["wc_domain_verification_organization_0123abcd..."],
-  "allowed_projects": ["wc_proj_..."],
+  "allowed_projects": ["wc_domain_verification_project_0123abcd..."],
   "keys": [
     {
       "kty": "EC",
@@ -44,7 +44,7 @@ Serve this JSON at `https://<domain>/.well-known/wc-domain-verify.json`, with a 
 | Field | Required | What it holds |
 | --- | --- | --- |
 | `allowed_organizations` | Yes | 1 to 32 domain verification IDs, each `wc_domain_verification_organization_` followed by letters, digits, `_` or `-`. Copy your organization's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com). Several organizations can share a domain, which also lets you move a domain to another organization without downtime. |
-| `allowed_projects` | No | Up to 256 project IDs (`wc_proj_...`, or a legacy 32-character hex project ID), to limit the domain to those projects. |
+| `allowed_projects` | No | Up to 256 project verification IDs, each `wc_domain_verification_project_` followed by 32 lowercase hex characters, to limit the domain to those projects. Copy a project's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), next to your organization's. Without `allowed_projects`, every project in the listed organizations can use the domain. Project IDs (`wc_proj_...`) and API keys are refused, so your internal IDs and credentials stay out of a public file. |
 | `keys` | Yes | Up to 16 public JWKs, of either kind below. Use `[]` to publish no keys. |
 
 Each key is one of:
@@ -199,37 +199,16 @@ Your backend signs every connection and signature request your app sends through
 Your backend is the security boundary. Anyone who gets it to sign a request gets your verified domain on that request. Sign only for a signed-in user, check the call's `Origin`, and allowlist the methods, chains, contracts and recipients your app uses. Never sign whatever the frontend sends.
 </Callout>
 
-### The `@walletconnect/app-signature` helper
+### Sign requests on your backend
 
-`@walletconnect/app-signature` is a Node.js helper for your backend. It generates keys, writes the document and prints its TXT value, signs requests after checking them against your policy (and sets `kid` to the key's thumbprint for you), and verifies signatures the way the Relay does for troubleshooting. It also works with a key kept in a KMS, through a signing callback.
+An App Signature is a compact JWS (a JWT) signed with the private half of a key listed in your document:
 
-```bash
-npx wc-app-signature keygen --kid 2026-12 --out ./keys
-npx wc-app-signature document --org wc_domain_verification_organization_0123... \
-  --domain app.example.com --out wc-domain-verify.json keys/2026-12.public.jwk.json
-npx wc-app-signature txt wc-domain-verify.json --domain app.example.com
-```
+- With an ES384 key, sign with ECDSA over P-384 and SHA-384, and set `"alg": "ES384"`.
+- With an ML-DSA-44 key, sign with ML-DSA-44, and set `"alg": "ML-DSA-44"`.
+- Set `kid` to the key's RFC 7638 thumbprint: the unpadded base64url SHA-256 of the public JWK's required members in lexicographic order, with no whitespace (`crv`, `kty`, `x`, `y` for an EC key; `alg`, `kty`, `pub` for an ML-DSA-44 key).
+- Set the claims from the table above.
 
-```typescript title="server.ts"
-import { basicPolicy, createAppSigner, handleSignRequest } from "@walletconnect/app-signature";
-
-const signer = createAppSigner<{ userId: string }>({
-  domain: "app.example.com",
-  key: JSON.parse(process.env.APP_SIGNATURE_PRIVATE_JWK!),
-  policy: basicPolicy({
-    chains: ["eip155:1"],
-    methods: { personal_sign: true },
-  }),
-});
-
-app.post("/api/wc-app-signature", express.json({ limit: "300kb" }), async (req, res) => {
-  const { status, body } = await handleSignRequest(signer, req.body, {
-    user: await sessionUser(req), // undefined when signed out: nothing is signed
-    origin: req.get("origin"),
-  });
-  res.set("cache-control", "no-store").status(status).json(body);
-});
-```
+Any JOSE library that supports the algorithm works. Expose the signing as an endpoint your frontend calls, for example `POST /api/wc-app-signature`, which takes the request's JSON (and `cnx` for WalletConnect v3), applies your policy, and answers `{ "appSignature": "<JWS>" }`. A signing helper will be published.
 
 ### Connect the SDK
 
