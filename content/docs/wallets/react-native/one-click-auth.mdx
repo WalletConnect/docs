@@ -2,6 +2,8 @@
 title: One-click Auth
 ---
 
+import OneClickAuthFallback from "@/content/snippets/walletkit/shared/one-click-auth-fallback.mdx";
+
 ## Introduction
 
 This section outlines an innovative protocol method that facilitates the initiation of a Sign session and the authentication of a wallet through a [Sign-In with Ethereum](https://eips.ethereum.org/EIPS/eip-4361) (SIWE) message, enhanced by [ReCaps](https://eips.ethereum.org/EIPS/eip-5573) (ReCap Capabilities).
@@ -16,6 +18,8 @@ By incorporating ReCaps, this method extends the utility of SIWE messages, allow
 ## Handling Authentication Requests
 
 To handle incoming authentication requests, subscribe to the `session_authenticate` event. This will notify you of any authentication requests that need to be processed, allowing you to either approve or reject them based on your application logic.
+
+<OneClickAuthFallback components={props.components} />
 
 ```typescript
 walletKit.on("session_authenticate", async (payload) => {
@@ -114,7 +118,7 @@ await walletKit.approveSessionAuthenticate({
 
 ## Rejecting Authentication Requests
 
-If the authentication request cannot be approved or if the user chooses to reject it, use the rejectSession method.
+If the authentication request cannot be approved or if the user chooses to reject it, use the `rejectSessionAuthenticate` method.
 
 ```typescript
 import { getSdkError } from "@walletconnect/utils";

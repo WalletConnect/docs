@@ -1,0 +1,7 @@
+<Callout type="warning" title="Subscribe only if your wallet approves authentication requests">
+
+A dapp that calls `authenticate()` also sends a regular session proposal as a fallback. Once you register a `session_authenticate` listener, WalletKit ignores that proposal, so the connection can only complete through `approveSessionAuthenticate`. Rejecting the request doesn't bring the proposal back.
+
+If your wallet doesn't support One-click Auth yet, don't subscribe to `session_authenticate`. You then receive the usual `session_proposal`, and the dapp can request the SIWE signature with `personal_sign` once the session is established.
+
+</Callout>
