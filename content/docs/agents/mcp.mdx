@@ -3,10 +3,6 @@ title: "WalletConnect for Agents"
 description: "Let your AI agent check balances, send and swap from the wallet with our MCP. Your keys stay in your wallet, and nothing moves until you approve it."
 ---
 
-import McpWaitlist from "@/content/snippets/mcp-waitlist.mdx";
-
-<McpWaitlist components={props.components} />
-
 The WalletConnect MCP is a hosted [Model Context Protocol](https://modelcontextprotocol.io) server. It lets any MCP client, such as Claude, Claude Code, Cursor or ChatGPT, read your balances and prepare transfers and swaps on your own wallet over WalletConnect. The same tools are served as an [HTTP API](#http-api) for agents and backends that don't speak MCP.
 
 The server is the app side of a WalletConnect session. It never holds signing keys: it can only ask your wallet to sign, and you approve every transaction in your wallet app.
@@ -30,7 +26,7 @@ The MCP endpoint is:
 https://mcp.walletconnect.com/mcp
 ```
 
-<Tabs items={["Claude Code", "Claude and Claude Desktop", "Other MCP clients"]}>
+<Tabs items={["Claude Code", "Claude and Claude Desktop", "Perplexity", "Other MCP clients"]}>
 <Tab value="Claude Code">
 
 ```bash
@@ -43,6 +39,16 @@ Then start `claude`, run `/mcp`, select **walletconnect** and sign in.
 <Tab value="Claude and Claude Desktop">
 
 Add `https://mcp.walletconnect.com/mcp` as a custom connector in **Settings → Connectors**, then select **Connect**.
+
+</Tab>
+<Tab value="Perplexity">
+
+1. Open **Settings → Connectors** in Perplexity.
+2. Select **Add custom connector**.
+3. Enter a name, such as `WalletConnect`, and `https://mcp.walletconnect.com/mcp` as the server URL. Choose **OAuth** for authentication.
+4. Save, then select **Connect** and finish the sign-in.
+
+Custom connectors need a Perplexity plan that supports remote MCP connectors.
 
 </Tab>
 <Tab value="Other MCP clients">
