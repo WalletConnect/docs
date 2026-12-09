@@ -138,6 +138,19 @@ For best user experience, follow the recommended implementation below.
   src="/images/videos/wc-pay-recommended-implementation.mp4"
 ></video>
 
+### Return the user to the checkout [#return-to-checkout]
+
+When a user pays through the Web Buyer Experience, they switch to your wallet to connect and to sign, then need to get back to the merchant's page. Follow these recommendations to improve the user experience.
+
+- After the user approves the session and after they sign, return them automatically using the `redirect` metadata from the session proposal. See mobile linking for [iOS](/wallets/ios/mobile-linking), [Android](/wallets/android/mobile-linking), [React Native](/wallets/react-native/mobile-linking) and [Flutter](/wallets/flutter/mobile-linking).
+- If your wallet can't return automatically (for example, the Web Buyer Experience on iOS 17 and later), show a full-screen confirmation that tells the user to go back to their browser. Keep it on screen until they act, not as a toast that disappears.
+- Make returning to the checkout the main action. Don't ask users to "Stay in wallet" after they connect or sign for a payment.
+- When the user pays by scanning a point-of-sale QR code, there's no merchant page to return to. Show that the payment is complete and offer the user a receipt.
+
+<Callout type="info">
+The payment completes once the user signs.
+</Callout>
+
 ## Testing
 
 Test your WalletConnect Pay integration with the Point-of-Sale app in the WalletConnect Dashboard. To enable the app, configure a mock-merchant recipient address. Payments will arrive to this address and you won't lose any testing funds.
