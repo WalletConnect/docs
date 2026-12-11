@@ -1,0 +1,173 @@
+---
+title: "In-Store Acceptance"
+description: "Accept stablecoin and crypto payments at the till from any wallet, with gas sponsored, compliance checks built in and settlement in stablecoins or fiat."
+sidebarTitle: "In-Store Acceptance"
+---
+
+In-Store Acceptance lets customers pay a business at the till straight from their own crypto wallet. The merchant starts the payment on their payment terminal, smartphone or tablet, and the customer pays by scanning a QR code, tapping their phone or opening a payment link. WalletConnect Pay runs the checks, submits the payment on-chain and settles the funds to the merchant.
+
+It plugs into an existing point-of-sale (POS) setup as one more payment method, alongside cards, so you don't need to change your stack.
+
+## Why In-Store Acceptance
+
+For many businesses, card payments are expensive, blocked or simply unavailable in their market. Customers who hold stablecoins have no easy way to spend them in person:
+
+- **Card rails are costly or out of reach.** High fees, chargebacks and limited coverage in some markets leave businesses without a good way to take payment.
+- **Crypto at the till is clumsy.** Copying an address and picking the right network at a counter is slow, and a mistaken transfer can't be reversed.
+- **Customers need the right gas token.** A customer holding USDC may not hold the native token needed to pay network fees.
+
+In-Store Acceptance fixes this. The customer approves a single signature in the wallet they already use, WalletConnect Pay pays the gas, and the merchant receives the asset they chose.
+
+## How it works
+
+<Steps>
+  <Step>
+    ### The merchant starts a payment
+    The merchant enters the amount on their POS. The POS creates a payment with WalletConnect Pay and shows the customer a QR code, with the amount in the local currency.
+  </Step>
+  <Step>
+    ### The customer scans, taps or opens a link
+    The customer scans the QR code or taps their phone on the terminal. A wallet that has integrated WalletConnect Pay opens the payment directly. Any other WalletConnect-compatible wallet completes it through the WalletConnect Pay payment page in the phone's browser.
+  </Step>
+  <Step>
+    ### WalletConnect Pay runs the checks
+    Before anything moves, the payment is checked: sanctions and IP screening, sufficient balance, and any information the merchant needs to collect, such as Travel Rule data.
+  </Step>
+  <Step>
+    ### The customer approves with a signature
+    The customer picks a token and network, then approves with a **signature, not a transaction**. Our relayer submits it on-chain and pays the gas, so the customer never needs the native token.
+  </Step>
+  <Step>
+    ### The merchant and customer get confirmation
+    WalletConnect Pay confirms the payment to the POS, and the merchant confirms it to the customer at the till.
+  </Step>
+  <Step>
+    ### Funds settle
+    Funds land in the merchant account, then settle to a wallet the merchant controls or out to fiat through a regulated partner.
+  </Step>
+</Steps>
+
+## Ways to pay at the till
+
+| Method | How it works | Best for |
+|---|---|---|
+| **QR code** | The POS shows a QR code. The customer scans it from their wallet, or with their phone camera to open the payment page. | Any terminal with a screen |
+| **Tap to pay** | The customer taps their phone on the terminal, which passes the payment link over NFC and opens their wallet. | Fast, card-like checkout on NFC-capable terminals |
+| **Payment link** | The merchant shares a link to the payment, which the customer opens on their phone. | Counters without a customer-facing screen, or table service |
+
+Wallets add tap to pay support with the [Tap to Pay integration](/payments/wallets/tap-to-pay).
+
+## Dynamic and static QR codes
+
+POS setups come in two shapes. They differ in whether the payment exists before the customer arrives.
+
+| | Dynamic | Static |
+|---|---|---|
+| **QR code** | Created for each sale | A standing code tied to the merchant |
+| **Amount** | The merchant enters it at the till | The customer enters it on the payment page |
+| **Payment record** | Created by the POS before the customer pays | Created when the customer pays |
+| **Fits** | Terminals, tablets and smartphones running a POS app | Small merchants with a printed QR code at the counter |
+
+In both cases the flow ends on a success or failure screen. There is no website to return the customer to.
+
+## Key benefits
+
+<Cards>
+  <Card title="Accept from 700+ wallets" icon={<Icon icon="globe" />}>
+    Take payment from any WalletConnect-compatible wallet, across the chains and tokens WalletConnect Pay supports, with new chains added regularly.
+  </Card>
+  <Card title="Pay with anything, receive what you want" icon={<Icon icon="arrows-rotate" />}>
+    Customers pay with any supported stablecoin. Gas is sponsored and assets are routed so you receive the asset you chose.
+  </Card>
+  <Card title="Fast settlement, lower cost" icon={<Icon icon="bolt" />}>
+    Settle in stablecoins in near real time, or to fiat through a regulated partner, at a lower cost than card rails. Every payment carries the data you need to reconcile it.
+  </Card>
+  <Card title="Compliance built in" icon={<Icon icon="shield-check" />}>
+    Sanctions and IP screening run before funds move, and you can configure Travel Rule information capture.
+  </Card>
+  <Card title="Rewards for customers" icon={<Icon icon="gift" />}>
+    Customers earn cashback in $WCT when they pay with stablecoins, giving them a reason to choose crypto at the till.
+  </Card>
+  <Card title="WalletConnect Pay never holds your funds" icon={<Icon icon="lock" />}>
+    You keep custody, compliance and your licences. Funds settle to a wallet you control or to your bank through a partner.
+  </Card>
+</Cards>
+
+## Use cases
+
+| Use case | Who it's for | How In-Store Acceptance helps |
+|---|---|---|
+| **Add crypto to existing terminals** | PSPs and acquirers with a POS product | Switch on stablecoin payments as one more payment method on terminals you already run, through the merchant dashboard or the API. |
+| **Sell where card rails are costly or blocked** | Merchants in markets with high card fees or limited card coverage | Take payment from customers' wallets and settle to stablecoins or local fiat. |
+| **Serve crypto-holding customers in person** | Retail, hospitality and event merchants | Let customers spend stablecoins at the counter without copying addresses or holding gas. |
+| **Run payments at pop-ups and events** | Merchants without fixed checkout hardware | Take payment with a smartphone, a tablet or a printed static QR code. |
+
+## Who it's for
+
+- **Payment Service Providers and acquirers** that want to offer crypto as one more way to pay on their terminals. The merchant dashboard and API both exist, so you can surface the flow inside your own POS product.
+- **Merchants** that want to accept stablecoin and crypto payments in person, directly or through their PSP.
+
+## Scope
+
+- **Tokens and chains:** every token and chain WalletConnect Pay supports. See [Token and Chain Coverage](/payments/token-and-chain-coverage) and [Wallet Coverage](/payments/wallet-coverage).
+- **Settlement:** to a crypto wallet the merchant controls, or to fiat through a regulated partner. See [Fiat Coverage](/payments/fiat-coverage).
+- **What partners handle:** WalletConnect Pay doesn't verify that the merchant is a registered business, convert currency or send bank transfers. Licensed partners handle all three.
+
+<Callout type="warning">
+Exchange rates aren't locked. The fiat rate shown at the till is indicative, and conversion to fiat happens in a later batch, so the settled fiat amount can differ slightly. Don't promise merchants a fixed rate.
+</Callout>
+
+## Track and reconcile payments
+
+Each payment appears in the Merchant Dashboard with its amount, token, chain, transaction hash and screening result. To update your own systems as payments move, subscribe to [webhooks](/payments/webhooks) such as `payment.succeeded` and `payment.settled`.
+
+Build and test your integration in [test mode](/payments/test-mode) before going live. You can also try the flow in the [POS demo](https://pos-demo.walletconnect.com).
+
+## FAQ
+
+<Accordions>
+  <Accordion title="Do I need to change my checkout or payment stack?">
+    No. WalletConnect Pay plugs into your existing POS as an additional payment method, alongside cards. PSPs can surface it inside their own terminal product through the API.
+  </Accordion>
+  <Accordion title="Can customers pay with any asset while I receive my chosen token?">
+    Yes. Customers pay with any supported token on any supported chain. Gas is sponsored, and assets are routed so you receive the asset you chose.
+  </Accordion>
+  <Accordion title="Does the customer need the native token to pay gas?">
+    No. The customer signs to approve the payment, and our relayer submits it on-chain and pays the gas.
+  </Accordion>
+  <Accordion title="Which wallets can customers use?">
+    Any WalletConnect-compatible wallet, more than 700 today. Wallets that have integrated WalletConnect Pay open the payment directly; others complete it on the WalletConnect Pay payment page. See [Wallet Coverage](/payments/wallet-coverage).
+  </Accordion>
+  <Accordion title="How do I stay compliant?">
+    Sanctions and IP screening run before funds move, and you can configure Travel Rule information capture. You keep your own licences and compliance obligations.
+  </Accordion>
+  <Accordion title="Can a merchant use this directly, without a PSP?">
+    Yes. Merchants can onboard directly. Start with the [Merchant Quickstart](/payments/merchant/quickstart), or [contact sales](https://share.hsforms.com/19Dpp4ayYR9uriB3xNAh0JAnxw6s).
+  </Accordion>
+  <Accordion title="Does WalletConnect Pay hold the funds?">
+    No. Funds settle to a wallet you control or out to fiat through a partner.
+  </Accordion>
+</Accordions>
+
+## Get started
+
+<Cards>
+  <Card title="PSP integration" icon={<Icon icon="credit-card" />} href="/payments/psps/overview">
+    Offer stablecoin payments on your terminals through the hosted flow or the Headless SDK.
+  </Card>
+  <Card title="Merchant Quickstart" icon={<Icon icon="store" />} href="/payments/merchant/quickstart">
+    Create a merchant, set up settlement and take your first payment in test mode.
+  </Card>
+  <Card title="Tap to Pay for wallets" icon={<Icon icon="mobile-screen" />} href="/payments/wallets/tap-to-pay">
+    Let your wallet users pay by tapping their phone on a POS terminal.
+  </Card>
+  <Card title="Paying with WalletConnect Pay" icon={<Icon icon="qrcode" />} href="/payments/for-users">
+    What customers see and do when they pay at the till.
+  </Card>
+  <Card title="Online Acceptance" icon={<Icon icon="cart-shopping" />} href="/payments/online-acceptance">
+    Accept the same payments on your website or app.
+  </Card>
+  <Card title="Contact us" icon={<Icon icon="envelope" />} href="https://share.hsforms.com/19Dpp4ayYR9uriB3xNAh0JAnxw6s">
+    Talk to the WalletConnect Pay team about In-Store Acceptance.
+  </Card>
+</Cards>
