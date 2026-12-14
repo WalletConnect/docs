@@ -230,6 +230,12 @@ Every organization on the domain is emailed when the domain starts Monitoring, b
 | `organization_not_allowed` | Your organization's domain verification ID isn't in `allowed_organizations`. |
 | `domain_flagged` | WalletConnect flags the domain as a scam or a look-alike. Its first verification waits for WalletConnect's review. |
 
+### Look-alike domains
+
+WalletConnect checks new domains for similarity to well-known apps' domains, to catch copies such as `app.examp1e.com` for `app.example.com`. A domain flagged as a look-alike can't become verified without WalletConnect's review: its Refresh fails with `domain_flagged`, and wallets show its requests as unverified with a warning naming the domain it resembles.
+
+If your legitimate domain is flagged, for example because your app's name is close to another app's, contact [support@walletconnect.com](mailto:support@walletconnect.com) with the domain and your project ID. Once WalletConnect has reviewed it, click **Refresh** again.
+
 ## Changes to the domain
 
 WalletConnect re-reads every enrolled domain: hourly while a change is pending, daily for the first 30 days after the domain is verified, and weekly after that. A **Refresh** reads it at once. Any difference from what's on file is a **pending change**: a key, organization or allowed project added or removed, or a failure (the document is gone or doesn't parse, or no `_did` TXT record matches it). A pending change applies automatically **24 hours** after it's detected. If the domain goes back to matching what's on file, the pending change is cleared.
