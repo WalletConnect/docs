@@ -52,20 +52,28 @@ These screens from WalletConnect's example wallet show one way to present each s
 <figure>
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-verified.webp" alt={`A wallet's connection request from a Business verified app: the reviewed name and icon with a checkmark, the domain app.example.com, and a Verified badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Verified</p>
+      <img src="/images/domain-verification-service/wallet-business-verified.webp" alt={`A wallet's connection request from a Business verified app: the name Example App and its icon, the domain app.example.com, and a green "Business verified" badge with a checkmark`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Business verified</p>
     </div>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same verified app, showing the message to sign, the app's name, domain and Verified badge, with Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <img src="/images/domain-verification-service/wallet-domain-verified.webp" alt={`A wallet's connection request from a Domain verified app: a globe icon, the domain app.example.com, and a "Domain verified" badge, with no name or icon from the app`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Domain verified</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same Business verified app: Example App, app.example.com and the "Business verified" badge, the message "Sign in to Example App", and Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Signed request, same identity</p>
     </div>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-unverified.webp" alt={`A wallet's connection request from an unverified app: a question mark icon, "Unverified app", and a note that nothing confirms who sent it`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Unverified (unsigned, or signature dropped)</p>
+      <img src="/images/domain-verification-service/wallet-unverified.webp" alt={`A wallet's connection request from an unverified app: a question mark icon, "Unverified app", an Unverified badge, and the note "Nothing confirms who sent this: the app didn't sign it, or WalletConnect couldn't vouch for its signature."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Unverified: an unsigned request from a domain that is not verified or still in Monitoring</p>
     </div>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-scam.webp" alt={`A wallet's connection request from a domain WalletConnect flags as a scam: the look-alike domain app.examp1e.com and a red "Known scam" warning`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
-      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam</p>
+      <img src="/images/domain-verification-service/wallet-scam.webp" alt={`A wallet's connection request from a known scam: the unverified state, with a red warning "Known scam. WalletConnect flags this app as malicious."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, as a warning</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-blocked.webp" alt={`A wallet blocking a request from a known scam: "Request blocked", the domain app.examp1e.com, a Blocked badge, and "This domain is known to steal funds, so the request can't go ahead." with a Close button`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, blocked by the wallet</p>
     </div>
   </div>
 
