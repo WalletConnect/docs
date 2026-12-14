@@ -1,20 +1,20 @@
 ---
-title: "Verify v4 domain verification"
-sidebarTitle: "Domain verification"
+title: "Domain Verification Service"
+sidebarTitle: "Domain Verification Service"
 description: "Prove that your app controls its domain, sign its requests with App Signatures, and keep the verification healthy."
 noindex: true
 ---
 
 <Callout type="warning" title="Preview: not generally available">
-Verify v4 is a preview. Domain verification and App Signatures are not generally available yet, and the formats, limits and timings on this page can still change. This page is unlisted until launch.
+The Domain Verification Service is a preview. Domain verification and App Signatures are not generally available yet, and the formats, limits and timings on this page can still change. This page is unlisted until launch.
 </Callout>
 
-With Verify v4, wallets show your app's domain on its connection and signature requests only when two things are true:
+With the Domain Verification Service, wallets show your app's domain on its connection and signature requests only when two things are true:
 
 - **Your domain is verified.** The domain publishes a DID document (`did:web`) that names your WalletConnect organization and your public signing keys, plus a DNS TXT record with the document's hash. WalletConnect checks both when you enrol and keeps checking them.
 - **Your requests carry an App Signature.** Your backend signs each request with a key from that document. The Relay checks the signature before it delivers the request, and the wallet checks that it matches the message it decrypted.
 
-Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your reviewed name, icon and a checkmark (**Business verified**).
+Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your reviewed name, icon and a checkmark (**Business verified**). [Domain Verification Service for wallets](/wallets/domain-verification-service) describes what wallets receive and show.
 
 ## What to publish
 
@@ -59,7 +59,15 @@ Serve a [`did:web`](https://w3c-ccg.github.io/did-method-web/) DID document at `
 }
 ```
 
-The Dashboard generates this document for you. What each part holds:
+The Dashboard generates this document for you, together with its TXT record: paste your public keys on the domain's page, and copy both.
+
+<figure>
+  ![The domain's page in the WalletConnect Dashboard, showing the organization's verification ID, a pasted public key, the generated did.json and the _did TXT record name and value to publish](/images/domain-verification-service/dashboard-publish.png)
+
+  <figcaption>The domain's page generates <code>did.json</code> and its <code>_did</code> TXT record (example domain).</figcaption>
+</figure>
+
+What each part holds:
 
 | Member | Required | What it holds |
 | --- | --- | --- |
@@ -148,6 +156,12 @@ WalletConnect then also verifies the log: the SCID, every entry's hash and versi
 4. Click **Refresh** on the domain's page. WalletConnect reads the document and the TXT record.
 5. Wait for the 24-hour hold to pass.
 
+<figure>
+  ![The Status section of a domain's page in the WalletConnect Dashboard: the domain is Verified, with its last check time, allowlisted origin and App Signature key, and a Refresh button](/images/domain-verification-service/dashboard-status.png)
+
+  <figcaption>The Status section after a successful Refresh (example domain).</figcaption>
+</figure>
+
 ### The 24-hour hold
 
 Your organization joining the domain, and every new key, start a **24-hour hold**. During the hold, WalletConnect reads the document again at three random times, one in each 8-hour slice, and once more at the end. Every read must still find the document, a matching TXT record, your organization and the key. If one doesn't, the hold is cancelled and you have to click **Refresh** again.
@@ -222,6 +236,12 @@ Because a re-check that finds a document not matching any TXT record blocks the 
 <Callout type="idea">
 The domain's page in the Dashboard has a guided **Change your document** flow: paste, upload or link the new document, and it computes the TXT value to add, walks you through these steps, and checks whether DNS serves the new value yet.
 </Callout>
+
+<figure>
+  ![The Change your document flow in the WalletConnect Dashboard: a pasted did.json, the new TXT record to add, a Check DNS button reporting the value isn't visible yet, then the steps to replace the file, refresh and remove the old record](/images/domain-verification-service/dashboard-check-dns.png)
+
+  <figcaption>Change your document: Check DNS says whether DNS serves the new record yet (example domain).</figcaption>
+</figure>
 
 ## Rotate a key
 
@@ -300,3 +320,9 @@ Once the domain is verified and every frontend on it signs, turn on **Require Ap
 - Turning it on applies at once. Turning it off takes 24 hours, so a hijacked Dashboard account or a hosting compromise can't switch it off quickly.
 - If any organization on the domain requires signatures, the domain requires them.
 - **Connection requests must be signed too** is a separate switch, off by default. While it is off, an unsigned connection request still goes through, without your domain, and the session's later requests must be signed.
+
+<figure>
+  ![The App signatures section of a domain's page in the WalletConnect Dashboard, with the Require App Signatures switch](/images/domain-verification-service/dashboard-require-signatures.png)
+
+  <figcaption>The Require App Signatures switch on the domain's page (example domain).</figcaption>
+</figure>

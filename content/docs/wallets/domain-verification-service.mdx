@@ -1,0 +1,104 @@
+---
+title: "Domain Verification Service for wallets"
+sidebarTitle: "Domain Verification Service"
+description: "Show users which domain a connection or signature request comes from, and whether WalletConnect verified it."
+noindex: true
+---
+
+<Callout type="warning" title="Preview: not generally available">
+The Domain Verification Service is a preview. The SDK support on this page is in preview builds of the WalletConnect SDKs and is not released yet: names, fields and events can still change. This page is unlisted until launch.
+</Callout>
+
+Apps that use the Domain Verification Service sign each connection and signature request with a key their domain publishes (see [Domain Verification Service for apps](/apps/domain-verification-service)). The Relay checks that App Signature against the domain's keys and attaches a statement, signed by WalletConnect, saying which domain the request comes from and, once WalletConnect has reviewed the business behind it, the app's name and icon.
+
+The wallet SDK checks that statement, and that the App Signature is for the exact message your wallet decrypted. It hands you the result as the app's usual metadata, so the name, URL and icon you show come from WalletConnect, never from what the app claims about itself.
+
+## What your wallet receives
+
+The app's metadata keeps its usual shape. Three of its fields are now set by WalletConnect:
+
+| Field | With a verified domain | Without one |
+| --- | --- | --- |
+| `url` | `https://` and the verified domain, always in ASCII (punycode for non-ASCII names). | `""` |
+| `name` | The app name WalletConnect reviewed. `""` until WalletConnect has reviewed the business. | `""` |
+| `icons` | `[icon]`: the icon WalletConnect reviewed, hosted by WalletConnect. `[]` until reviewed. | `[]` |
+| `description`, `redirect` | From the app, as before. They are not verified. | From the app |
+
+You find this metadata where you read it today:
+
+- `session_proposal`: `params.proposer.metadata`;
+- `session_authenticate`: `params.requester.metadata`;
+- an active session: `session.peer.metadata`.
+
+A session is tied to the first domain that signs on it. If its proposal was unsigned, the session takes the identity of the first signed request on it. In the JavaScript SDK, `session.appDomain` holds that domain.
+
+## What to show
+
+| State | How to tell | What to show |
+| --- | --- | --- |
+| **Business verified** | `url`, `name` and `icons` are set. | The reviewed name and icon, the domain, and a checkmark. |
+| **Domain verified** | `url` is set, `name` is empty. | The domain. |
+| **Unverified** | `url` is empty. | That the app is unverified. There is no name or icon to show. |
+| **Known scam** | `verifyContext.verified.isScam` is `true`. | A strong warning, or block the request. It applies on top of any other state. |
+
+A domain that WalletConnect flags as a scam, or as a look-alike of another domain, can't become verified without WalletConnect's review, so it reaches your wallet unverified, and a domain flagged as a scam also carries `isScam`.
+
+Requests the SDK can't trust never reach your handlers (see [Requests the SDK drops](#requests-the-sdk-drops)), so every request you see either has a verified identity or none.
+
+## Handle it with the SDK
+
+In the JavaScript SDK (`@walletconnect/sign-client`), read the metadata in your existing handlers:
+
+```typescript title="wallet.ts"
+signClient.on("session_proposal", ({ id, params, verifyContext }) => {
+  const { name, url, icons } = params.proposer.metadata;
+  const isScam = verifyContext.verified.isScam === true;
+
+  showProposal({
+    id,
+    domain: url ? new URL(url).hostname : undefined, // undefined: unverified
+    name: name || undefined, // set once WalletConnect reviewed the business
+    icon: icons[0],
+    isScam,
+  });
+});
+
+signClient.on("session_request", ({ topic, id, params, verifyContext }) => {
+  const session = signClient.session.get(topic);
+  const { name, url, icons } = session.peer.metadata;
+  // Show the request with the same identity and warnings as the proposal.
+});
+```
+
+`verifyContext` is deprecated and will be removed in a future release. In the preview it is filled from the same statement: `validation` is `VALID` when the domain is verified and `UNKNOWN` otherwise, `origin` is the verified `https://` domain or `""`, and `isScam` carries WalletConnect's scam flag. Read the name, URL and icon from the metadata.
+
+The Rust core of the Swift and Kotlin SDKs works the same way: `SessionProposal.metadata` and `Session.peerMetadata` hold the verified `name`, `url` and `icons`, and `verifyContext` (`origin`, `validation`, `isScam`) is deprecated in the same way.
+
+## Requests the SDK drops
+
+The SDK drops these requests before your handlers see them, answers the app with an error, and fires an event you can log:
+
+| Event | When |
+| --- | --- |
+| `app_signature_mismatch` | The App Signature is for another message. The request is answered with the JSON-RPC error `-32600` `app_signature_mismatch`. For a proposal, `pair()` rejects with `app_signature_mismatch`. |
+| `app_signature_required` | An unsigned request on a session tied to a domain. `domain` is that domain. |
+| `app_signature_domain_changed` | A request signed by another domain than the one the session is tied to. `domain` is the session's domain, `signedBy` the request's. |
+
+One more event reports a request that is still delivered:
+
+| Event | When |
+| --- | --- |
+| `app_statement_invalid` | A signed request whose WalletConnect statement doesn't check out. It is delivered with an empty `name`, `url` and `icons`, so you show it as unverified. `reason` says why, for example `statement_expired`. |
+
+```typescript
+signClient.on("app_signature_mismatch", ({ topic, id, method }) => {
+  logger.warn({ topic, id, method }, "dropped a request with a mismatched App Signature");
+});
+signClient.on("app_statement_invalid", ({ domain, reason }) => {
+  logger.warn({ domain, reason }, "WalletConnect statement didn't check out");
+});
+```
+
+The Rust core of the Swift and Kotlin SDKs fires the same events as `SignEvent` cases: `AppSignatureMismatch`, `AppSignatureRequired`, `AppSignatureDomainChanged` and `AppStatementInvalid`.
+
+The JavaScript SDK also has a `tagCheck` option (`"off"`, `"observe"` or `"enforce"`, default `"observe"`) for requests that arrive under another method's message tag. With `"observe"` it fires `tag_mismatch` and handles the request as usual. With `"enforce"` it also drops the request and answers it with a `tag_mismatch` error.
