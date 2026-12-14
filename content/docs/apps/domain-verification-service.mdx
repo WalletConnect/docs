@@ -16,6 +16,36 @@ With the Domain Verification Service, wallets show your app's domain on its conn
 
 Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your reviewed name, icon and a checkmark (**Business verified**). [Domain Verification Service for wallets](/wallets/domain-verification-service) describes what wallets receive and show.
 
+Problems with your domain's verification never stop your app's traffic: a request whose signature WalletConnect can't vouch for is delivered without it, and wallets show it as unverified. Only [Require App Signatures](#require-app-signatures), which you turn on, makes the Relay refuse unsigned requests.
+
+## What users see
+
+These screens are from WalletConnect's example wallet; your users' wallets show the same states in their own design.
+
+<figure>
+  ![A wallet's connection request from a Business verified app: the app's reviewed name and icon, "by" its reviewed business with a checkmark, the domain app.example.com, and a Verified badge](/images/domain-verification-service/wallet-verified.png)
+
+  <figcaption>Verified: a signed connection request from a verified domain, with the reviewed name and icon (example app).</figcaption>
+</figure>
+
+<figure>
+  ![A wallet's signature request from the same verified app, showing the message to sign, the app's name, domain and Verified badge, with Decline and Sign buttons](/images/domain-verification-service/wallet-signed-request.png)
+
+  <figcaption>A signed request: the wallet shows the same verified identity on every request of the session (example app).</figcaption>
+</figure>
+
+<figure>
+  ![A wallet's connection request from an unverified app: a question mark icon, "Unverified app", and a note that nothing confirms who sent it](/images/domain-verification-service/wallet-unverified.png)
+
+  <figcaption>Unverified: an unsigned request, or one whose signature was dropped, shows no domain, name or icon.</figcaption>
+</figure>
+
+<figure>
+  ![A wallet's connection request from a domain WalletConnect flags as a scam: the look-alike domain app.examp1e.com and a red "Known scam" warning](/images/domain-verification-service/wallet-scam.png)
+
+  <figcaption>Known scam: a domain WalletConnect flags gets a strong warning, whatever else it shows (example look-alike domain).</figcaption>
+</figure>
+
 ## What to publish
 
 You publish two things. Both are required, when you enrol and at every re-check, so changing what your domain vouches for takes both your web host and your DNS zone. Someone who briefly controls only one of them can't change it.
@@ -82,9 +112,9 @@ The `WalletConnectVerify` service's `serviceEndpoint` holds your domain verifica
 | Field | Required | What it holds |
 | --- | --- | --- |
 | `allowed_organizations` | Yes | 1 to 32 domain verification IDs, each `wc_domain_verification_organization_` followed by letters, digits, `_` or `-`. Copy your organization's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com). Several organizations can share a domain, which also lets you move a domain to another organization without downtime. |
-| `allowed_projects` | No | Up to 256 project verification IDs, each `wc_domain_verification_project_` followed by 32 lowercase hex characters, to limit the domain to those projects. Copy a project's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), next to your organization's. Without `allowed_projects`, every project in the listed organizations can use the domain. Project IDs (`wc_proj_...`) and API keys are refused, so your internal IDs and credentials stay out of a public file. |
+| `allowed_projects` | No | Up to 256 project verification IDs, each `wc_domain_verification_project_` followed by 32 lowercase hex characters, to limit the domain to those projects. Copy a project's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), next to your organization's. Without `allowed_projects`, every project in the listed organizations can use the domain. A request from a project the list leaves out isn't refused: its App Signature is dropped and wallets show it as unverified (`project_not_allowed`). Project IDs (`wc_proj_...`) and API keys are refused, so your internal IDs and credentials stay out of a public file. |
 
-You can list up to 16 App Signature keys. Each `publicKeyJwk` is one of:
+You can list up to 16 App Signature keys. Only two algorithms are accepted, ES384 and ML-DSA-44; ES256 (P-256) and every other algorithm are not supported. Each `publicKeyJwk` is one of:
 
 - **ES384:** `"kty": "EC"`, `"crv": "P-384"`, `x` and `y`, and `"alg": "ES384"` if `alg` is set. P-256 (ES256) keys are refused.
 - **ML-DSA-44** (post-quantum, RFC 9964): `"kty": "AKP"`, `"alg": "ML-DSA-44"` (required), and `pub`, the 1312-byte public key as unpadded base64url.
@@ -104,6 +134,8 @@ _did.app.example.com.  TXT  "v=did1; did=did:web:app.example.com; h=zQm…"
 - `h` is the document's hash: the [JCS (RFC 8785)](https://www.rfc-editor.org/rfc/rfc8785) form of `did.json`, hashed with SHA-256, wrapped as a sha2-256 multihash and written as base58btc multibase (so it starts with `z`). Only sha2-256 is accepted. A record without `h` never verifies.
 
 The record holds only the hash: keys and organizations come from the document. You can have several `v=did1` records at that name, and one matching is enough. That is what lets you change the document safely ([below](#change-the-document-safely)).
+
+**Choose the record's TTL.** A longer TTL means that if someone takes over your DNS, their change takes longer to reach WalletConnect and wallets; but every key rotation also waits longer for the new record to spread. Start with **1 hour**. Raise it toward **24 hours** once your keys are stable, and lower it again a day before a planned rotation.
 
 <Callout>
 The hash covers the document's content, not its formatting: re-indenting, minifying or reordering members leaves `h` unchanged. Any change to a value, such as a new key or organization, needs a new `h`.
@@ -168,7 +200,7 @@ Your organization joining the domain, and every new key, start a **24-hour hold*
 
 The hold stops someone who controls your DNS or hosting for a few minutes from adding their own key or organization: the hijack would have to last the whole 24 hours, unnoticed. Every organization on the domain is notified of each change, including a new key or organization, so an owner sees a change it didn't make.
 
-While the hold runs, the domain is **pending**, and a signature by a held key is refused (`key_not_yet_valid`). Deploy signing after the hold ends. When it ends, the domain is **verified**.
+While the hold runs, the domain is **pending**. A signature by a held key isn't refused: the Relay drops it (`key_not_yet_valid`) and delivers the request unsigned, so wallets show it as unverified. If the domain has [Require App Signatures](#require-app-signatures) on, that now-unsigned request is refused like any unsigned one. When the hold ends, the domain is **verified** and the same signatures verify.
 
 Clicking **Refresh** again during a hold doesn't restart it.
 
@@ -190,20 +222,36 @@ WalletConnect re-reads every verified domain:
 
 - weekly;
 - daily for 7 days after a key passes its hold, and daily for the first 30 days after the domain's first key passes its hold;
-- hourly for 24 hours after your own Refresh drops a key or an organization;
-- daily while the document is gone.
+- hourly for 24 hours after a check drops a key or an organization, or lapses the keys.
 
 What a re-check does:
 
 - **It never adds anything.** New keys and organizations are only picked up when you click **Refresh**.
-- **A document that drops an active key or an allowed organization, doesn't parse, or doesn't match any TXT record blocks the domain.** WalletConnect treats it as a possible hijack. While a domain is blocked, the Relay refuses every request that claims it, and every organization on it is notified. To resume, serve a document and TXT record that list every allowed organization and active key again, then click **Resume**: the domain unblocks after a 1-hour countdown that any allowed organization can cancel.
-- **A document that is gone lapses the keys.** When 4 re-checks in a row, spread over at least 3 days, find the document definitely gone (a `404` or `410`, a host that doesn't resolve, or no TXT record), the domain's keys stop working. If the same document comes back later, the keys work again with no new hold. Timeouts, `5xx` responses and DNS failures never count toward a lapse.
+- **It never blocks your domain.** Every problem with the document is handled the same way: the keys stop working, and your app's requests keep flowing, delivered without their App Signature, so wallets show them as unverified. Only [Require App Signatures](#require-app-signatures) turns that into refusals.
+  - A document that drops an active key or your organization: the key or the organization is dropped. Adding it back takes a **Refresh** and a new 24-hour hold.
+  - A document that is gone (a `404` or `410`, or a host that doesn't resolve), that stays unreachable after a few retries a couple of minutes apart, that doesn't parse, or that no `_did` TXT record matches: the domain's keys **lapse** at once. If the same document, with a matching TXT record, comes back later, the keys work again with no new hold, usually within the hour.
+- **Every organization on the domain is notified** of each drop, lapse and restore.
 
-To remove a key or an organization, change the document and click **Refresh** yourself: your own Refresh applies the change at once and never blocks. Don't leave a removal for the re-check to find.
+Because the hash is pinned in DNS, someone who controls only your website can make your app show as unverified, but can't add their own key or remove your organization.
+
+To remove a key or an organization, change the document and click **Refresh** yourself: your own Refresh applies the change at once. Don't leave a removal for the re-check to find.
+
+### Why a signed request shows as unverified
+
+A signature the Relay can't match to a valid key for your project isn't refused: the Relay drops it and delivers the request as if it were unsigned. The reasons:
+
+| Reason | What it means | Fix |
+| --- | --- | --- |
+| `key_not_yet_valid` | The key is still in its 24-hour hold. | Wait for the hold to end, with the document and TXT record in place. |
+| `project_not_allowed` | The domain's `allowed_projects` doesn't list the project that sent the request. | Add the project's verification ID to `allowed_projects`, publish, and click **Refresh**. |
+| `unknown_key` | The domain doesn't list the key: it was never published, the document dropped it, or it lapsed because the document is gone, unreachable, invalid or doesn't match its TXT record. | Fix the document or its TXT record (the domain's page shows the last check's error), or sign with a listed key. |
+| `domain_not_in_organization` | The domain isn't verified for your organization (never enrolled, or your organization was dropped from it). | Enrol the domain, or add your organization back to `allowed_organizations` and click **Refresh**. |
+
+A signature that is itself wrong (malformed, expired, for another page's `Origin`, another message or another connection, or not matching its key) is still refused with `invalid_app_signature`.
 
 ## Change the document safely
 
-Because a re-check that finds a document not matching any TXT record blocks the domain, change the document in this order:
+Because a re-check that finds a document no TXT record matches lapses your keys (your app shows as unverified until it's fixed), change the document in this order:
 
 <Steps>
   <Step>
@@ -214,7 +262,7 @@ Because a re-check that finds a document not matching any TXT record blocks the 
   <Step>
     ### Wait for DNS
 
-    Wait until `dig +short TXT _did.<domain>` shows the new value next to the old one, and for DNS caches to pick it up (at least the old record set's TTL).
+    Wait until `dig +short TXT _did.<domain>` shows the new value next to the old one, and for DNS caches to pick it up (at least the old record set's TTL). If you raised the TTL toward 24 hours, lower it a day before you start.
   </Step>
   <Step>
     ### Replace the document
@@ -263,7 +311,7 @@ Your backend signs every connection and signature request your app sends through
 
 | Claim or header | Value |
 | --- | --- |
-| `alg` (header) | `ES384` or `ML-DSA-44`, matching the key. |
+| `alg` (header) | `ES384` or `ML-DSA-44`, matching the key. No other algorithm is accepted; ES256 is not supported. |
 | `kid` (header) | The signing key's RFC 7638 thumbprint, the same value as its key id fragment in `did.json`. The Relay and wallets refuse any other value. |
 | `iss` | Your domain, as a bare lowercase hostname such as `app.example.com` (punycode for non-ASCII names). It must match the page's `Origin`. |
 | `sub` | The SHA-256 of the message's exact plaintext bytes, as unpadded base64url. |
@@ -315,7 +363,7 @@ Once a connection carries a signature, every later message on it must be signed 
 
 ## Require App Signatures
 
-Once the domain is verified and every frontend on it signs, turn on **Require App Signatures** on the domain's page. The Relay then refuses unsigned requests from pages on your domain (`app_signature_required`), so a phishing kit can't send unsigned requests that claim your domain.
+Once the domain is verified and every frontend on it signs, turn on **Require App Signatures** on the domain's page. The Relay then refuses unsigned requests from pages on your domain (`app_signature_required`), so a phishing kit can't send unsigned requests that claim your domain. A request whose signature was dropped counts as unsigned, so with this switch on, a problem with your document (lapsed or dropped keys) refuses your own app's requests until it's fixed.
 
 - Turning it on applies at once. Turning it off takes 24 hours, so a hijacked Dashboard account or a hosting compromise can't switch it off quickly.
 - If any organization on the domain requires signatures, the domain requires them.

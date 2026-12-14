@@ -11,6 +11,8 @@ The Domain Verification Service is a preview. The SDK support on this page is in
 
 Apps that use the Domain Verification Service sign each connection and signature request with a key their domain publishes (see [Domain Verification Service for apps](/apps/domain-verification-service)). The Relay checks that App Signature against the domain's keys and attaches a statement, signed by WalletConnect, saying which domain the request comes from and, once WalletConnect has reviewed the business behind it, the app's name and icon.
 
+Each app's domain publishes a DID document (`/.well-known/did.json`) with its keys, and a DNS TXT record at `_did.<domain>` holding the document's hash, so changing what a domain vouches for takes both its web host and its DNS. The record's TTL is the app's trade-off: a longer TTL means a DNS takeover takes longer to reach WalletConnect and your users, while a shorter one lets the app rotate keys faster. Apps are advised to start at 1 hour and raise it toward 24 hours once their keys are stable.
+
 The wallet SDK checks that statement, and that the App Signature is for the exact message your wallet decrypted. It hands you the result as the app's usual metadata, so the name, URL and icon you show come from WalletConnect, never from what the app claims about itself.
 
 ## What your wallet receives
@@ -42,6 +44,34 @@ A session is tied to the first domain that signs on it. If its proposal was unsi
 | **Known scam** | `verifyContext.verified.isScam` is `true`. | A strong warning, or block the request. It applies on top of any other state. |
 
 A domain that WalletConnect flags as a scam, or as a look-alike of another domain, can't become verified without WalletConnect's review, so it reaches your wallet unverified, and a domain flagged as a scam also carries `isScam`.
+
+A request from a verified app can also arrive unverified: when the Relay can't match its App Signature to a valid key for the app's project (a key still in its 24-hour hold, a project the domain doesn't allow, or a key the domain no longer lists), it drops the signature and delivers the request as unsigned. Show it as unverified, like any unsigned request.
+
+These screens from WalletConnect's example wallet show one way to present each state:
+
+<figure>
+  ![A connection request from a Business verified app: the reviewed name and icon, "by" the reviewed business with a checkmark, the domain app.example.com and a Verified badge](/images/domain-verification-service/wallet-verified.png)
+
+  <figcaption>Business verified: reviewed name and icon, business, domain and a checkmark (example app).</figcaption>
+</figure>
+
+<figure>
+  ![A signature request from the same verified app: the message to sign, the app's name, domain and Verified badge, with Decline and Sign buttons](/images/domain-verification-service/wallet-signed-request.png)
+
+  <figcaption>A signed request in a verified session: the same identity as the proposal (example app).</figcaption>
+</figure>
+
+<figure>
+  ![A connection request from an unverified app: a question mark icon, "Unverified app", and a note that nothing confirms who sent it](/images/domain-verification-service/wallet-unverified.png)
+
+  <figcaption>Unverified: no domain, name or icon to show.</figcaption>
+</figure>
+
+<figure>
+  ![A connection request from a domain flagged as a scam: the look-alike domain app.examp1e.com and a red "Known scam" warning](/images/domain-verification-service/wallet-scam.png)
+
+  <figcaption>Known scam: a strong warning on top of anything else (example look-alike domain).</figcaption>
+</figure>
 
 Requests the SDK can't trust never reach your handlers (see [Requests the SDK drops](#requests-the-sdk-drops)), so every request you see either has a verified identity or none.
 
