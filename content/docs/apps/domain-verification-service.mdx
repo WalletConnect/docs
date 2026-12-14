@@ -14,7 +14,7 @@ With the Domain Verification Service, wallets show your app's domain on its conn
 - **Your domain is verified.** The domain publishes a DID document (`did:web`) that names your WalletConnect organization and your public signing keys, plus a DNS TXT record with the document's hash. WalletConnect checks both when you enrol and keeps checking them.
 - **Your requests carry an App Signature.** Your backend signs each request with a key from that document. The Relay checks the signature before it delivers the request, and the wallet checks that it matches the message it decrypted.
 
-Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your reviewed name, icon and a checkmark (**Business verified**). [Domain Verification Service for wallets](/wallets/domain-verification-service) describes what wallets receive and show.
+Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your project's reviewed name and icon, "by" your organization's reviewed name, and a checkmark (**Business verified**). [Domain Verification Service for wallets](/wallets/domain-verification-service) describes what wallets receive and show.
 
 Until your domain is **Domain Verified**, problems with its verification never stop your app's traffic: a request whose signature WalletConnect can't vouch for is delivered without it, and wallets show it as unverified. Once it is Domain Verified, App Signatures are required, and the Relay refuses unsigned requests from pages on your domain (see [Verification status](#verification-status)).
 
@@ -26,7 +26,7 @@ These screens are from WalletConnect's example wallet; your users' wallets show 
 <figure>
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-business-verified.webp" alt={`A wallet's connection request from a Business verified app: the name Example App and its icon, the domain app.example.com, and a green "Business verified" badge with a checkmark`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <img src="/images/domain-verification-service/wallet-business-verified.webp" alt={`A wallet's connection request from a Business verified app: its icon, "Example App · by Example Inc." with a checkmark, the domain app.example.com, and a green "Business verified" badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Business verified</p>
     </div>
     <div style={{ maxWidth: 320 }}>
@@ -34,7 +34,7 @@ These screens are from WalletConnect's example wallet; your users' wallets show 
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Domain verified</p>
     </div>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same Business verified app: Example App, app.example.com and the "Business verified" badge, the message "Sign in to Example App", and Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same Business verified app: "Example App · by Example Inc." with a checkmark, app.example.com and the "Business verified" badge, the message "Sign in to Example App", and Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Signed request, same identity</p>
     </div>
     <div style={{ maxWidth: 320 }}>
