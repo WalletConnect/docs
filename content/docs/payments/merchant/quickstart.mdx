@@ -197,3 +197,14 @@ See the full response schema in [Get the payment status](/payments/api-reference
 ## From test to live
 
 That's the whole flow. Repeating these same six steps with a **live key** (`wcp_` prefix) means every payment you create is a **real payment** — on-chain execution, real funds, real settlement. Nothing else changes: same API, same endpoints, same code. Test-mode data doesn't carry over, so you'll create your merchants and settlement configuration again with the live key.
+
+## Next steps
+
+<Cards>
+  <Card title="Webhooks" icon={<Icon icon="webhook" />} href="/payments/webhooks">
+    Get notified as soon as a payment succeeds, fails or settles, on top of polling for status.
+  </Card>
+  <Card title="Test mode" icon={<Icon icon="flask" />} href="/payments/test-mode">
+    See exactly what test payments do and don't do before you switch to a live key.
+  </Card>
+</Cards>
