@@ -45,8 +45,19 @@ A session is tied to the first domain that signs on it. If its proposal was unsi
 | **Domain verified** | `url` is set, `name` is empty. | The domain. |
 | **Unverified** | `url` is empty. | That the app is unverified. There is no name or icon to show. |
 | **Known scam** | `verifyContext.verified.isScam` is `true`. | A strong warning, or block the request. It applies on top of any other state. |
+| **Look-alike** | `verifyContext.verified.isSimilarTo` is set. | A warning naming the domain it resembles. It applies on top of any other state. |
 
 A domain that WalletConnect flags as a scam, or as a look-alike of another domain, can't become verified without WalletConnect's review, so it reaches your wallet unverified, and a domain flagged as a scam also carries `isScam`.
+
+### Look-alike domains
+
+A look-alike flag means the app's domain resembles the domain of a well-known verified app, such as `app.examp1e.com` for `app.example.com`. `verifyContext.verified.isSimilarTo` then holds the domain it resembles (`"app.example.com"`), always in ASCII; it is absent otherwise.
+
+Show a warning that names that domain, for example "This app looks like app.example.com, but isn't it. Check the address." Let the user decide, as with any warning: a legitimate app can occasionally look like another one. With the other states:
+
+- **Unverified**: the usual case, since a flagged domain can't become verified without WalletConnect's review. Show the unverified state and the warning.
+- **Domain verified** or **Business verified**: the domain was flagged after it was verified. Show its identity as usual, with the warning next to it.
+- **Known scam**: show the scam warning; it is the stronger one.
 
 Once an app's domain is verified, its requests either arrive verified or don't arrive at all: the Relay refuses unsigned ones. Only while WalletConnect is still monitoring a domain, before it is verified, can its requests arrive unverified.
 
@@ -78,6 +89,10 @@ These screens from WalletConnect's example wallet show one way to present each s
       <img src="/images/domain-verification-service/wallet-blocked.webp" alt={`A wallet blocking a request from a known scam: "Request blocked", the domain app.examp1e.com, a Blocked badge, and "This domain is known to steal funds, so the request can't go ahead." with a Close button`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, blocked by the wallet</p>
     </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-look-alike.webp" alt={`A wallet's connection request from a look-alike domain: the unverified state, with the warning "Look-alike. This app looks like app.example.com, but isn't it. Check the address."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Look-alike</p>
+    </div>
   </div>
 
   <figcaption>One way to present each state, from WalletConnect's example wallet (example app and domains).</figcaption>
@@ -93,6 +108,7 @@ In the JavaScript SDK (`@walletconnect/sign-client`), read the metadata in your 
 signClient.on("session_proposal", ({ id, params, verifyContext }) => {
   const { name, url, icons, organizationName } = params.proposer.metadata;
   const isScam = verifyContext.verified.isScam === true;
+  const similarTo = verifyContext.verified.isSimilarTo; // e.g. "app.example.com", or undefined
 
   showProposal({
     id,
@@ -101,6 +117,7 @@ signClient.on("session_proposal", ({ id, params, verifyContext }) => {
     organization: organizationName, // shown as "by <organizationName>"
     icon: icons[0],
     isScam,
+    similarTo,
   });
 });
 
@@ -111,9 +128,9 @@ signClient.on("session_request", ({ topic, id, params, verifyContext }) => {
 });
 ```
 
-`verifyContext` is filled from the same statement: `validation` is `VALID` when the domain is verified and `UNKNOWN` otherwise, `origin` is the verified `https://` domain or `""`, and `isScam` carries WalletConnect's scam flag. Read `isScam` from `verifyContext`, and the name, URL and icon from the metadata.
+`verifyContext` is filled from the same statement: `validation` is `VALID` when the domain is verified and `UNKNOWN` otherwise, `origin` is the verified `https://` domain or `""`, `isScam` carries WalletConnect's scam flag, and `isSimilarTo` the domain a look-alike resembles. Read `isScam` and `isSimilarTo` from `verifyContext`, and the name, URL and icon from the metadata.
 
-The Rust core of the Swift and Kotlin SDKs works the same way: `SessionProposal.metadata` and `Session.peerMetadata` hold the verified `name`, `url`, `icons` and `organizationName`, and `verifyContext` holds `origin`, `validation`, `isScam` and `organizationName`.
+The Rust core of the Swift and Kotlin SDKs works the same way: `SessionProposal.metadata` and `Session.peerMetadata` hold the verified `name`, `url`, `icons` and `organizationName`, and `verifyContext` holds `origin`, `validation`, `isScam`, `organizationName` and `isSimilarTo`.
 
 ## Requests the SDK drops
 
