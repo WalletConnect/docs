@@ -50,27 +50,26 @@ A request from a verified app can also arrive unverified: when the Relay can't m
 These screens from WalletConnect's example wallet show one way to present each state:
 
 <figure>
-  ![A connection request from a Business verified app: the reviewed name and icon, "by" the reviewed business with a checkmark, the domain app.example.com and a Verified badge](/images/domain-verification-service/wallet-verified.png)
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-verified.webp" alt={`A wallet's connection request from a Business verified app: the reviewed name and icon, "by" its reviewed business with a checkmark, the domain app.example.com, and a Verified badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Verified</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same verified app, showing the message to sign, the app's name, domain and Verified badge, with Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Signed request, same identity</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-unverified.webp" alt={`A wallet's connection request from an unverified app: a question mark icon, "Unverified app", and a note that nothing confirms who sent it`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Unverified (unsigned, or signature dropped)</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-scam.webp" alt={`A wallet's connection request from a domain WalletConnect flags as a scam: the look-alike domain app.examp1e.com and a red "Known scam" warning`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam</p>
+    </div>
+  </div>
 
-  <figcaption>Business verified: reviewed name and icon, business, domain and a checkmark (example app).</figcaption>
-</figure>
-
-<figure>
-  ![A signature request from the same verified app: the message to sign, the app's name, domain and Verified badge, with Decline and Sign buttons](/images/domain-verification-service/wallet-signed-request.png)
-
-  <figcaption>A signed request in a verified session: the same identity as the proposal (example app).</figcaption>
-</figure>
-
-<figure>
-  ![A connection request from an unverified app: a question mark icon, "Unverified app", and a note that nothing confirms who sent it](/images/domain-verification-service/wallet-unverified.png)
-
-  <figcaption>Unverified: no domain, name or icon to show.</figcaption>
-</figure>
-
-<figure>
-  ![A connection request from a domain flagged as a scam: the look-alike domain app.examp1e.com and a red "Known scam" warning](/images/domain-verification-service/wallet-scam.png)
-
-  <figcaption>Known scam: a strong warning on top of anything else (example look-alike domain).</figcaption>
+  <figcaption>One way to present each state, from WalletConnect's example wallet (example app and domains).</figcaption>
 </figure>
 
 Requests the SDK can't trust never reach your handlers (see [Requests the SDK drops](#requests-the-sdk-drops)), so every request you see either has a verified identity or none.
