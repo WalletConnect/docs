@@ -11,7 +11,7 @@ The Domain Verification Service is a preview. The SDK support on this page is in
 
 Apps that use the Domain Verification Service sign each connection and signature request with a key their domain publishes (see [Domain Verification Service for apps](/apps/domain-verification-service)). The Relay checks that App Signature against the domain's keys and attaches a statement, signed by WalletConnect, saying which domain the request comes from and, once WalletConnect has reviewed the business behind it, the app's name and icon.
 
-Each app's domain publishes a DID document (`/.well-known/did.json`) with its keys, and a DNS TXT record at `_did.<domain>` holding the document's hash, so changing what a domain vouches for takes both its web host and its DNS. The record's TTL is the app's trade-off: a longer TTL means a DNS takeover takes longer to reach WalletConnect and your users, while a shorter one lets the app rotate keys faster. Apps are advised to start at 1 hour and raise it toward 24 hours once their keys are stable.
+Each app's domain publishes a DID document (`/.well-known/did.json`) with its keys, and a DNS TXT record at `_did.<domain>` holding the document's hash, so changing what a domain vouches for takes both its web host and its DNS.
 
 The wallet SDK checks that statement, and that the App Signature is for the exact message your wallet decrypted. It hands you the result as the app's usual metadata, so the name, URL and icon you show come from WalletConnect, never from what the app claims about itself.
 
@@ -45,14 +45,14 @@ A session is tied to the first domain that signs on it. If its proposal was unsi
 
 A domain that WalletConnect flags as a scam, or as a look-alike of another domain, can't become verified without WalletConnect's review, so it reaches your wallet unverified, and a domain flagged as a scam also carries `isScam`.
 
-A request from a verified app can also arrive unverified: when the Relay can't match its App Signature to a valid key for the app's project (a key the domain added less than 24 hours ago that its owners haven't approved yet, a project the domain doesn't allow, or a key the domain no longer lists), it drops the signature and delivers the request as unsigned. Show it as unverified, like any unsigned request.
+Once an app's domain is verified, its requests either arrive verified or don't arrive at all: the Relay refuses unsigned ones. Only while WalletConnect is still monitoring a domain, before it is verified, can its requests arrive unverified.
 
 These screens from WalletConnect's example wallet show one way to present each state:
 
 <figure>
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-verified.webp" alt={`A wallet's connection request from a Business verified app: the reviewed name and icon, "by" its reviewed business with a checkmark, the domain app.example.com, and a Verified badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <img src="/images/domain-verification-service/wallet-verified.webp" alt={`A wallet's connection request from a Business verified app: the reviewed name and icon with a checkmark, the domain app.example.com, and a Verified badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Verified</p>
     </div>
     <div style={{ maxWidth: 320 }}>
@@ -99,9 +99,9 @@ signClient.on("session_request", ({ topic, id, params, verifyContext }) => {
 });
 ```
 
-`verifyContext` is deprecated and will be removed in a future release. In the preview it is filled from the same statement: `validation` is `VALID` when the domain is verified and `UNKNOWN` otherwise, `origin` is the verified `https://` domain or `""`, and `isScam` carries WalletConnect's scam flag. Read the name, URL and icon from the metadata.
+`verifyContext` is filled from the same statement: `validation` is `VALID` when the domain is verified and `UNKNOWN` otherwise, `origin` is the verified `https://` domain or `""`, and `isScam` carries WalletConnect's scam flag. Read `isScam` from `verifyContext`, and the name, URL and icon from the metadata.
 
-The Rust core of the Swift and Kotlin SDKs works the same way: `SessionProposal.metadata` and `Session.peerMetadata` hold the verified `name`, `url` and `icons`, and `verifyContext` (`origin`, `validation`, `isScam`) is deprecated in the same way.
+The Rust core of the Swift and Kotlin SDKs works the same way: `SessionProposal.metadata` and `Session.peerMetadata` hold the verified `name`, `url` and `icons`, and `verifyContext` holds `origin`, `validation` and `isScam`.
 
 ## Requests the SDK drops
 

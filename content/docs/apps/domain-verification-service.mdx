@@ -26,7 +26,7 @@ These screens are from WalletConnect's example wallet; your users' wallets show 
 <figure>
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
     <div style={{ maxWidth: 320 }}>
-      <img src="/images/domain-verification-service/wallet-verified.webp" alt={`A wallet's connection request from a Business verified app: the reviewed name and icon, "by" its reviewed business with a checkmark, the domain app.example.com, and a Verified badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <img src="/images/domain-verification-service/wallet-verified.webp" alt={`A wallet's connection request from a Business verified app: the reviewed name and icon with a checkmark, the domain app.example.com, and a Verified badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
       <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Verified</p>
     </div>
     <div style={{ maxWidth: 320 }}>
@@ -135,7 +135,7 @@ _did.app.example.com.  TXT  "v=did1; did=did:web:app.example.com; h=zQm…"
 
 The record holds only the hash: keys and organizations come from the document. You can have several `v=did1` records at that name, and one matching is enough. That is what lets you change the document safely ([below](#change-the-document-safely)).
 
-**Choose the record's TTL.** A longer TTL means that if someone takes over your DNS, their change takes longer to reach WalletConnect and wallets; but every key rotation also waits longer for the new record to spread. Start with **1 hour**. Raise it toward **24 hours** once your keys are stable, and lower it again a day before a planned rotation.
+WalletConnect reads the record directly from your domain's authoritative nameservers, not through a DNS cache, so a **Refresh** sees a change to it at once.
 
 <Callout>
 The hash covers the document's content, not its formatting: re-indenting, minifying or reordering members leaves `h` unchanged. Any change to a value, such as a new key or organization, needs a new `h`.
@@ -278,7 +278,7 @@ A re-check that finds a document no TXT record matches detects a failure, which 
   <Step>
     ### Wait for DNS
 
-    Wait until `dig +short TXT _did.<domain>` shows the new value next to the old one, and for DNS caches to pick it up (at least the old record set's TTL). If you raised the TTL toward 24 hours, lower it a day before you start.
+    Wait until `dig +short TXT _did.<domain>` shows the new value next to the old one.
   </Step>
   <Step>
     ### Replace the document
