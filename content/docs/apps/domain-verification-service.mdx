@@ -101,7 +101,7 @@ What each part holds:
 | Member | Required | What it holds |
 | --- | --- | --- |
 | `id` | Yes | `did:web:<domain>`, exactly the domain you verify: lowercase, punycode for non-ASCII names, no port and no path. |
-| `verificationMethod` | Yes | Your public signing keys, one entry per key: `type` `JsonWebKey`, `controller` the document's `id`, `publicKeyJwk` the public key, and `id` the document's `id` followed by `#` and the key's [RFC 7638 thumbprint](#sign-requests-on-your-backend). |
+| `verificationMethod` | Yes | Your public signing keys, one entry per key: `type` `JsonWebKey`, `controller` the document's `id`, `publicKeyJwk` the public key, and `id` the document's `id` followed by `#` and the key's ID, its RFC 7638 thumbprint (the Dashboard shows it). |
 | `assertionMethod` | Yes | The keys that sign your App Signatures, as references to entries in `verificationMethod` (`did:web:<domain>#<thumbprint>`, or just `#<thumbprint>`). Only keys listed here are App Signature keys: other verification methods are ignored, so the document can serve other purposes too. Use `[]` to publish no keys. |
 | `service` | Yes | Exactly one entry with `type` `WalletConnectVerify`. Other services are ignored. |
 | `alsoKnownAs` | No | Other DIDs for the same domain, such as its [`did:webvh` DID](#optional-didwebvh). |
@@ -195,7 +195,7 @@ WalletConnect then also verifies the log: the SCID, every entry's hash and versi
 
 ### The 24-hour hold
 
-Your organization joining the domain, and every new key, start a **24-hour hold**. During the hold, WalletConnect reads the document again at three random times, one in each 8-hour slice, and once more at the end. Every read must still find the document, a matching TXT record, your organization and the key. If one doesn't, the hold is cancelled and you have to click **Refresh** again.
+Your organization joining the domain, and every new key, start a **24-hour hold**. During the hold, WalletConnect checks the domain several times over the 24 hours. Every check must still find the document, a matching TXT record, your organization and the key. If one doesn't, the hold is cancelled and you have to click **Refresh** again.
 
 The hold stops someone who controls your DNS or hosting for a few minutes from adding their own key or organization: the hijack would have to last the whole 24 hours, unnoticed. Every organization on the domain is notified of each change, including a new key or organization, so an owner sees a change it didn't make.
 
@@ -300,7 +300,7 @@ Overlap the old and the new key so signing never stops:
 4. **Remove** the old key from the document, the same way, and click **Refresh** right away. Your Refresh drops the old key at once.
 5. **Delete** the old private key.
 
-If a private key leaks, do step 4 at once: the key stops working within seconds of your Refresh. Until a new key passes its hold, your app's requests go out unsigned. Keep a second, unused key in the document ahead of time so you can switch to it with no hold.
+If a private key leaks, consider doing step 4 at once: the key stops working within seconds of your Refresh. Until a new key passes its hold, your app's requests go out unsigned. And if Require App Signatures is enabled, blocked. Keep a second, unused key in the document ahead of time so you can switch to it with no hold.
 
 To move to post-quantum signatures, rotate from an ES384 key to an ML-DSA-44 key the same way.
 
@@ -310,8 +310,8 @@ Your backend signs every connection and signature request your app sends through
 
 | Claim or header | Value |
 | --- | --- |
-| `alg` (header) | `ES384` or `ML-DSA-44`, matching the key. No other algorithm is accepted; ES256 is not supported. |
-| `kid` (header) | The signing key's RFC 7638 thumbprint, the same value as its key id fragment in `did.json`. The Relay and wallets refuse any other value. |
+| `alg` (header) | Your key's algorithm: `ES384` or `ML-DSA-44`. ES256 is not supported. |
+| `kid` (header) | The key ID shown in the Dashboard and in `did.json`. |
 | `iss` | Your domain, as a bare lowercase hostname such as `app.example.com` (punycode for non-ASCII names). It must match the page's `Origin`. |
 | `sub` | The SHA-256 of the message's exact plaintext bytes, as unpadded base64url. |
 | `exp` | Unix seconds, about 2 minutes ahead. The Relay accepts at most 10 minutes ahead, and allows 60 seconds of clock skew. |
@@ -323,12 +323,7 @@ Your backend is the security boundary. Anyone who gets it to sign a request gets
 
 ### Sign requests on your backend
 
-An App Signature is a compact JWS (a JWT) signed with the private half of a key listed in your document:
-
-- With an ES384 key, sign with ECDSA over P-384 and SHA-384, and set `"alg": "ES384"`.
-- With an ML-DSA-44 key, sign with ML-DSA-44, and set `"alg": "ML-DSA-44"`.
-- Set `kid` to the key's RFC 7638 thumbprint: the unpadded base64url SHA-256 of the public JWK's required members in lexicographic order, with no whitespace (`crv`, `kty`, `x`, `y` for an EC key; `alg`, `kty`, `pub` for an ML-DSA-44 key).
-- Set the claims from the table above.
+An App Signature is a compact JWS (a JWT) signed with the private half of a key listed in your document. Sign with your key's algorithm (ES384 or ML-DSA-44; ES256 is not supported), set `kid` to the key ID shown in the Dashboard and in `did.json`, and set the claims from the table above.
 
 Any JOSE library that supports the algorithm works. Expose the signing as an endpoint your frontend calls, for example `POST /api/wc-app-signature`, which takes the request's JSON (and `cnx` for WalletConnect v3), applies your policy, and answers `{ "appSignature": "<JWS>" }`. A signing helper will be published.
 
