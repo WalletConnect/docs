@@ -45,7 +45,7 @@ A session is tied to the first domain that signs on it. If its proposal was unsi
 
 A domain that WalletConnect flags as a scam, or as a look-alike of another domain, can't become verified without WalletConnect's review, so it reaches your wallet unverified, and a domain flagged as a scam also carries `isScam`.
 
-A request from a verified app can also arrive unverified: when the Relay can't match its App Signature to a valid key for the app's project (a key still in its 24-hour hold, a project the domain doesn't allow, or a key the domain no longer lists), it drops the signature and delivers the request as unsigned. Show it as unverified, like any unsigned request.
+A request from a verified app can also arrive unverified: when the Relay can't match its App Signature to a valid key for the app's project (a key the domain added less than 24 hours ago that its owners haven't approved yet, a project the domain doesn't allow, or a key the domain no longer lists), it drops the signature and delivers the request as unsigned. Show it as unverified, like any unsigned request.
 
 These screens from WalletConnect's example wallet show one way to present each state:
 
