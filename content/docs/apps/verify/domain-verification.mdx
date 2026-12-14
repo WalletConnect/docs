@@ -11,7 +11,7 @@ Verify v4 is a preview. Domain verification and App Signatures are not generally
 
 With Verify v4, wallets show your app's domain on its connection and signature requests only when two things are true:
 
-- **Your domain is verified.** The domain publishes a document that names your WalletConnect organization and your public signing keys, plus a DNS TXT record with the document's hash. WalletConnect checks both when you enrol and keeps checking them.
+- **Your domain is verified.** The domain publishes a DID document (`did:web`) that names your WalletConnect organization and your public signing keys, plus a DNS TXT record with the document's hash. WalletConnect checks both when you enrol and keeps checking them.
 - **Your requests carry an App Signature.** Your backend signs each request with a key from that document. The Relay checks the signature before it delivers the request, and the wallet checks that it matches the message it decrypted.
 
 Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your reviewed name, icon and a checkmark (**Business verified**).
@@ -20,76 +20,131 @@ Once both hold, wallets show the app as **Domain verified**. A WalletConnect rev
 
 You publish two things. Both are required, when you enrol and at every re-check, so changing what your domain vouches for takes both your web host and your DNS zone. Someone who briefly controls only one of them can't change it.
 
-### The document
+### The DID document
 
-Serve this JSON at `https://<domain>/.well-known/wc-domain-verify.json`, with a `200` response:
+Serve a [`did:web`](https://w3c-ccg.github.io/did-method-web/) DID document at `https://<domain>/.well-known/did.json`, with a `200` response. For `app.example.com`:
 
-```json title="wc-domain-verify.json"
+```json title="did.json"
 {
-  "allowed_organizations": ["wc_domain_verification_organization_0123abcd..."],
-  "allowed_projects": ["wc_domain_verification_project_0123abcd..."],
-  "keys": [
+  "@context": ["https://www.w3.org/ns/did/v1"],
+  "id": "did:web:app.example.com",
+  "verificationMethod": [
     {
-      "kty": "EC",
-      "crv": "P-384",
-      "alg": "ES384",
-      "kid": "2026-12",
-      "x": "...",
-      "y": "..."
+      "id": "did:web:app.example.com#xEaWvcEI5G1vWtABCVLS6uD4LF7KZS17AKnr4fGixEw",
+      "type": "JsonWebKey",
+      "controller": "did:web:app.example.com",
+      "publicKeyJwk": {
+        "kty": "EC",
+        "crv": "P-384",
+        "x": "…",
+        "y": "…",
+        "alg": "ES384",
+        "use": "sig"
+      }
+    }
+  ],
+  "assertionMethod": [
+    "did:web:app.example.com#xEaWvcEI5G1vWtABCVLS6uD4LF7KZS17AKnr4fGixEw"
+  ],
+  "service": [
+    {
+      "id": "did:web:app.example.com#walletconnect",
+      "type": "WalletConnectVerify",
+      "serviceEndpoint": {
+        "allowed_organizations": ["wc_domain_verification_organization_0123abcd…"],
+        "allowed_projects": ["wc_domain_verification_project_0123abcd…"]
+      }
     }
   ]
 }
 ```
 
+The Dashboard generates this document for you. What each part holds:
+
+| Member | Required | What it holds |
+| --- | --- | --- |
+| `id` | Yes | `did:web:<domain>`, exactly the domain you verify: lowercase, punycode for non-ASCII names, no port and no path. |
+| `verificationMethod` | Yes | Your public signing keys, one entry per key: `type` `JsonWebKey`, `controller` the document's `id`, `publicKeyJwk` the public key, and `id` the document's `id` followed by `#` and the key's [RFC 7638 thumbprint](#sign-requests-on-your-backend). |
+| `assertionMethod` | Yes | The keys that sign your App Signatures, as references to entries in `verificationMethod` (`did:web:<domain>#<thumbprint>`, or just `#<thumbprint>`). Only keys listed here are App Signature keys: other verification methods are ignored, so the document can serve other purposes too. Use `[]` to publish no keys. |
+| `service` | Yes | Exactly one entry with `type` `WalletConnectVerify`. Other services are ignored. |
+| `alsoKnownAs` | No | Other DIDs for the same domain, such as its [`did:webvh` DID](#optional-didwebvh). |
+
+The `WalletConnectVerify` service's `serviceEndpoint` holds your domain verification IDs:
+
 | Field | Required | What it holds |
 | --- | --- | --- |
 | `allowed_organizations` | Yes | 1 to 32 domain verification IDs, each `wc_domain_verification_organization_` followed by letters, digits, `_` or `-`. Copy your organization's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com). Several organizations can share a domain, which also lets you move a domain to another organization without downtime. |
 | `allowed_projects` | No | Up to 256 project verification IDs, each `wc_domain_verification_project_` followed by 32 lowercase hex characters, to limit the domain to those projects. Copy a project's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), next to your organization's. Without `allowed_projects`, every project in the listed organizations can use the domain. Project IDs (`wc_proj_...`) and API keys are refused, so your internal IDs and credentials stay out of a public file. |
-| `keys` | Yes | Up to 16 public JWKs, of either kind below. Use `[]` to publish no keys. |
 
-Each key is one of:
+You can list up to 16 App Signature keys. Each `publicKeyJwk` is one of:
 
 - **ES384:** `"kty": "EC"`, `"crv": "P-384"`, `x` and `y`, and `"alg": "ES384"` if `alg` is set. P-256 (ES256) keys are refused.
 - **ML-DSA-44** (post-quantum, RFC 9964): `"kty": "AKP"`, `"alg": "ML-DSA-44"` (required), and `pub`, the 1312-byte public key as unpadded base64url.
 
-The whole document is refused if anything in it is invalid, including a key with a private member (`d`, `priv`) or one `kid` used for two keys. Unknown members are ignored.
+The whole document is refused if anything in it is invalid, including a key with a private member (`d`, `priv`), a reference in `assertionMethod` that points to no key, or one key id used for two keys. Unknown members are ignored.
 
 ### The DNS TXT record
 
-Add a TXT record at `_wc_domain_verify.<domain>` holding the SHA-256 of the document's exact bytes, as unpadded base64url:
+Add a TXT record at `_did.<domain>` that names the DID and holds the document's hash:
 
 ```bash
-_wc_domain_verify.app.example.com.  TXT  "sha256=UIDJe9ZAaFiScnCO2JoiCdr5nWCvQ8x7j7vVIqbx-OA"
+_did.app.example.com.  TXT  "v=did1; did=did:web:app.example.com; h=zQm…"
 ```
 
-The record holds only the hash: keys and organizations come from the document. You can have several TXT records at that name, and one matching is enough. That is what lets you change the document safely ([below](#change-the-document-safely)).
+- `v=did1` must come first. TXT records at that name that don't start with it are ignored, so they can share the name with other records.
+- `did` is `did:web:<domain>`, the document's `id`.
+- `h` is the document's hash: the [JCS (RFC 8785)](https://www.rfc-editor.org/rfc/rfc8785) form of `did.json`, hashed with SHA-256, wrapped as a sha2-256 multihash and written as base58btc multibase (so it starts with `z`). Only sha2-256 is accepted. A record without `h` never verifies.
 
-<Callout type="warning">
-The hash covers the bytes your server sends, so any change to the file, even whitespace or a re-format by your host, needs a new TXT value.
+The record holds only the hash: keys and organizations come from the document. You can have several `v=did1` records at that name, and one matching is enough. That is what lets you change the document safely ([below](#change-the-document-safely)).
+
+<Callout>
+The hash covers the document's content, not its formatting: re-indenting, minifying or reordering members leaves `h` unchanged. Any change to a value, such as a new key or organization, needs a new `h`.
 </Callout>
 
 ### Compute the hash
 
-Hash the document as your server serves it. This works on macOS and Linux:
+The domain's page in the Dashboard shows the exact `h` value for your document. To compute it yourself, this Node.js script (with the `canonicalize` and `bs58` packages) prints it for a local file:
 
-```bash
-curl -s https://app.example.com/.well-known/wc-domain-verify.json \
-  | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '='
+```javascript title="did-hash.mjs"
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import canonicalize from "canonicalize";
+import bs58 from "bs58";
+
+const doc = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const digest = createHash("sha256").update(canonicalize(doc)).digest();
+const multihash = Buffer.concat([Buffer.from([0x12, 0x20]), digest]);
+console.log("z" + bs58.encode(multihash));
 ```
 
-To hash a local file before you upload it, pipe the file instead: `openssl dgst -sha256 -binary < wc-domain-verify.json | openssl base64 -A | tr '+/' '-_' | tr -d '='`. Put `sha256=` in front of the output to get the TXT value.
+Run `node did-hash.mjs did.json`. To hash the document as your server serves it, download it first with `curl -s https://app.example.com/.well-known/did.json -o did.json`.
 
 To see which TXT values DNS serves right now:
 
 ```bash
-dig +short TXT _wc_domain_verify.app.example.com
+dig +short TXT _did.app.example.com
 ```
+
+### Optional: did:webvh
+
+If you also want a [`did:webvh`](https://identity.foundation/didwebvh/v1.0/) DID, whose history is a signed log anyone can verify, publish both:
+
+- the did:webvh 1.0 log at `https://<domain>/.well-known/did.jsonl`;
+- `did.json` as before, equal to the `did:web` form of the log's latest entry, as the did:webvh spec describes for publishing a parallel `did:web` DID (it lists the `did:webvh` DID in `alsoKnownAs`).
+
+Then name the `did:webvh` DID in the TXT record, with the same `h` of `did.json`:
+
+```bash
+_did.app.example.com.  TXT  "v=did1; did=did:webvh:<SCID>:app.example.com; h=zQm…"
+```
+
+WalletConnect then also verifies the log: the SCID, every entry's hash and version, and every entry's signature by an authorized update key. The record passes only if the log verifies, its SCID matches the record, and `did.json` matches its latest entry. Logs that require witnesses are refused.
 
 ## Enrol your domain
 
 1. Generate a signing key on your backend, ideally in a KMS or HSM. Never put the private key in a frontend.
 2. Add the domain to your project's domain allowlist in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), then copy your organization's domain verification ID from the domain's page.
-3. Publish the document and its TXT record.
+3. Publish `did.json` and its TXT record.
 4. Click **Refresh** on the domain's page. WalletConnect reads the document and the TXT record.
 5. Wait for the 24-hour hold to pass.
 
@@ -107,11 +162,11 @@ Clicking **Refresh** again during a hold doesn't restart it.
 
 | Error | Fix |
 | --- | --- |
-| `document_not_found` | `https://<domain>/.well-known/wc-domain-verify.json` must answer `200`. |
-| `txt_missing` | Add the TXT record at `_wc_domain_verify.<domain>`, and wait for DNS. |
-| `txt_mismatch` | No TXT record matches the document's bytes. The error shows the `sha256=...` value WalletConnect expects for the document it fetched: add a TXT record with that value. Your host may re-format or compress the file, so always hash what it serves. |
+| `document_not_found` | `https://<domain>/.well-known/did.json` must answer `200`. |
+| `txt_missing` | Add a `v=did1` TXT record at `_did.<domain>`, and wait for DNS. |
+| `txt_mismatch` | No `v=did1` TXT record matches the document. The error says why each record failed and shows the exact record WalletConnect expects for the document it fetched, such as `_did.app.example.com TXT "v=did1; did=did:web:app.example.com; h=zQm…"`: add a TXT record with that value. |
 | `invalid_document` | Something other than the keys is malformed, such as an organization ID or a limit. |
-| `invalid_keys` | A key isn't a valid ES384 or ML-DSA-44 public JWK, has a private member, or shares its `kid` with another key. |
+| `invalid_keys` | A key isn't a valid ES384 or ML-DSA-44 public JWK, has a private member, or shares its key id with another key. |
 | `organization_not_allowed` | Your organization's domain verification ID isn't in `allowed_organizations`. |
 | `domain_flagged` | WalletConnect flags the domain as a scam or a look-alike. Its first verification waits for WalletConnect's review. |
 
@@ -140,17 +195,17 @@ Because a re-check that finds a document not matching any TXT record blocks the 
   <Step>
     ### Add a TXT record for the new document
 
-    Compute the hash of the new document and add a second TXT record at `_wc_domain_verify.<domain>` with its `sha256=...` value. Keep the old record: it still vouches for the document you serve now.
+    Compute the `h` of the new document and add a second `v=did1` TXT record at `_did.<domain>` with it. Keep the old record: it still vouches for the document you serve now.
   </Step>
   <Step>
     ### Wait for DNS
 
-    Wait until `dig +short TXT _wc_domain_verify.<domain>` shows the new value next to the old one.
+    Wait until `dig +short TXT _did.<domain>` shows the new value next to the old one, and for DNS caches to pick it up (at least the old record set's TTL).
   </Step>
   <Step>
     ### Replace the document
 
-    Serve the new `wc-domain-verify.json`. Both the old and the new document now have a matching TXT record, so a re-check at any moment passes.
+    Serve the new `did.json` (and, with did:webvh, the updated `did.jsonl`). Both the old and the new document now have a matching TXT record, so a re-check at any moment passes.
   </Step>
   <Step>
     ### Click Refresh
@@ -189,7 +244,7 @@ Your backend signs every connection and signature request your app sends through
 | Claim or header | Value |
 | --- | --- |
 | `alg` (header) | `ES384` or `ML-DSA-44`, matching the key. |
-| `kid` (header) | The signing key's RFC 7638 thumbprint. The `kid` you gave the key in the document doesn't count: the Relay and wallets refuse any other value. |
+| `kid` (header) | The signing key's RFC 7638 thumbprint, the same value as its key id fragment in `did.json`. The Relay and wallets refuse any other value. |
 | `iss` | Your domain, as a bare lowercase hostname such as `app.example.com` (punycode for non-ASCII names). It must match the page's `Origin`. |
 | `sub` | The SHA-256 of the message's exact plaintext bytes, as unpadded base64url. |
 | `exp` | Unix seconds, about 2 minutes ahead. The Relay accepts at most 10 minutes ahead, and allows 60 seconds of clock skew. |
