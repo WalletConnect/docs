@@ -1,0 +1,176 @@
+---
+title: "Online Acceptance"
+description: "Accept stablecoin and crypto payments in your online checkout from any wallet or exchange account, with gas sponsored, compliance checks built in and settlement in stablecoins or fiat."
+sidebarTitle: "Overview"
+---
+
+Online Acceptance lets customers pay a business online straight from their own crypto wallet or exchange account. Your backend creates a payment, the customer pays on the WalletConnect Pay checkout page, and they return to your site when it's done. WalletConnect Pay runs the checks, submits the payment on-chain and settles the funds to you.
+
+It sits in your checkout as one more payment method, alongside cards, so you don't need to change your checkout.
+
+<Callout type="info">
+Before you integrate, follow the [Merchant Quickstart](/payments/merchant/quickstart) to get your API key and Merchant ID.
+</Callout>
+
+## Why Online Acceptance
+
+Paying with crypto online usually means copying an address, guessing the right network and hoping the amount is right. Many customers drop out before they finish:
+
+- **Manual transfers lose customers.** Every copied address and network choice is a point where a customer can give up or make a mistake that can't be reversed.
+- **Customers need the right gas token.** A customer holding USDC may not hold the native token needed to pay network fees.
+- **Fiat rails don't fit every business.** For platforms whose users already hold crypto, card and bank rails can be costly, slow or unavailable.
+
+Online Acceptance fixes this. The customer connects the wallet they already use, approves a single signature and is sent back to your site, while WalletConnect Pay pays the gas and you receive the asset you chose.
+
+## How it works
+
+<Steps>
+  <Step>
+    ### Your backend creates a payment
+    Your server creates a payment with the order amount and the URLs to return the customer to on success and on failure. You can also include an order summary for the checkout page to show.
+  </Step>
+  <Step>
+    ### The customer goes to the checkout page
+    You redirect the customer to the WalletConnect Pay checkout page. They connect their wallet, or pay from a supported exchange account.
+  </Step>
+  <Step>
+    ### WalletConnect Pay runs the checks
+    Before anything moves, the payment is checked: sanctions screening, restricted region IP screening, sufficient balance, and any information you need to collect, such as Travel Rule data.
+  </Step>
+  <Step>
+    ### The customer approves with a signature
+    The customer picks a token and network, then approves with a **signature, not a transaction**. Our relayer submits it on-chain and pays the gas, so the customer never needs the native token.
+  </Step>
+  <Step>
+    ### The customer returns to your site
+    After a short countdown, the checkout page sends the customer to your success or failure URL with the `payment_id` appended. Your backend then checks the payment status, since the redirect itself doesn't carry it.
+  </Step>
+  <Step>
+    ### Funds settle
+    Funds land in your merchant account, then settle to a wallet you control or out to fiat through a regulated partner.
+  </Step>
+</Steps>
+
+The [Checkout integration guide](/payments/ecommerce/integration) walks through each step with code, and the [Checkout API reference](/payments/ecommerce/api-reference) covers the endpoints for creating and verifying payments.
+
+## Ways to pay online
+
+| Method | How it works | Best for |
+|---|---|---|
+| **Wallet connection** | The customer connects their wallet on the checkout page and approves with a signature. | Customers with a self-custody wallet |
+| **QR code** | On desktop, the customer scans a QR code with their phone wallet to pay. | Desktop checkout with a mobile wallet |
+| **Payment link** | You send the customer a link to the payment, for example in an invoice or a chat. | Invoices, remote sales and account top-ups |
+| **Pay with an exchange** | The customer chooses a supported exchange and approves the payment in the exchange app. | Customers who keep funds on an exchange |
+| **Deposit address** | The customer sends the exact amount to a one-time address from any wallet, exchange or custody account. | Senders that can't connect a wallet |
+
+See [CEX Coverage](/payments/cex-coverage) for supported exchanges and [Direct Deposits](/payments/direct-deposits) for deposit addresses.
+
+## Key benefits
+
+<Cards>
+  <Card title="Accept from any wallet or exchange" icon={<Icon icon="globe" />}>
+    Take payment from 700+ WalletConnect-compatible wallets and from supported exchange accounts, all through one checkout.
+  </Card>
+  <Card title="Pay with anything, receive what you want" icon={<Icon icon="arrows-rotate" />}>
+    Customers pay with any supported asset. Gas is sponsored and assets are routed across chains and tokens so you receive the asset you chose.
+  </Card>
+  <Card title="Fast settlement, lower cost" icon={<Icon icon="bolt" />}>
+    Settle in stablecoins in seconds, or to fiat through a regulated partner, at a lower cost than card rails. Every payment carries the data you need to reconcile it automatically.
+  </Card>
+  <Card title="Compliance built in" icon={<Icon icon="shield-check" />}>
+    Sanctions and IP screening run before funds move, and you can configure Travel Rule information capture.
+  </Card>
+  <Card title="Rewards for customers" icon={<Icon icon="gift" />}>
+    Customers earn cashback in $WCT when they pay with stablecoins, giving them a reason to choose crypto at checkout.
+  </Card>
+  <Card title="Ready for AI agents" icon={<Icon icon="robot" />}>
+    AI agents can complete purchases on a customer's behalf, with the same screening, routing and settlement.
+  </Card>
+</Cards>
+
+## Use cases
+
+| Use case | Who it's for | How Online Acceptance helps |
+|---|---|---|
+| **Add crypto to an existing checkout** | PSPs and acquirers serving online merchants | Switch on stablecoin payments as one more payment method, through the hosted checkout or inside your own product with the [Headless SDK](/payments/psps/headless-sdk/overview). |
+| **Fund accounts where fiat rails fail** | Prediction markets, prop trading firms, iGaming platforms and emerging-market brokers | Let users fund their accounts from the wallets and exchanges where their crypto already sits. |
+| **Accept crypto at ecommerce checkout** | Online stores and marketplaces | Offer pay-with-crypto next to cards, with the customer returned to your order page when they're done. |
+| **Let agents pay** | AI agent platforms and agentic commerce | Agents complete checkout for a customer using the [Agents SDK](/agents/sdk). |
+
+## Who it's for
+
+- **Platforms whose users already hold crypto** and whose fiat rails are broken or costly: prediction markets, prop trading, iGaming, emerging-market brokers and crypto-native neobanks.
+- **Payment Service Providers and acquirers** that want to offer crypto as one more way to pay. The merchant dashboard and API both exist, so you can surface the flow inside your own product.
+- **Merchants and marketplaces** that want to accept stablecoin payments directly on their website or app.
+- **Wallets and pay apps** that want their users to pay at online checkouts. See [Wallet Integration](/payments/wallets/overview).
+
+## Scope
+
+- **Tokens and chains:** every token and chain WalletConnect Pay supports. See [Token and Chain Coverage](/payments/token-and-chain-coverage) and [Wallet Coverage](/payments/wallet-coverage).
+- **Settlement:** to a crypto wallet you control, or to fiat through a regulated partner. See [Fiat Coverage](/payments/fiat-coverage).
+- **What partners handle:** WalletConnect Pay doesn't verify that the merchant is a registered business, convert currency or send bank transfers. Licensed partners handle all three.
+
+<Callout type="warning">
+Exchange rates aren't locked. The fiat rate shown at checkout is indicative, and conversion to fiat happens in a later batch, so the settled fiat amount can differ slightly. Don't promise merchants a fixed rate.
+</Callout>
+
+## Track and reconcile payments
+
+Each payment appears in the Merchant Dashboard with its amount, token, chain, transaction hash and screening result. Always confirm the final status from your backend, and subscribe to [webhooks](/payments/webhooks) such as `payment.succeeded` and `payment.settled` to update orders as payments move.
+
+Build and test your integration in [test mode](/payments/test-mode) before going live. You can also try the flow in the [checkout demo](https://checkout-demo.walletconnect.com).
+
+## FAQ
+
+<Accordions>
+  <Accordion title="Do I need to change my checkout or payment stack?">
+    No. WalletConnect Pay is added to your checkout as one more payment method. Your backend creates a payment with a single API call and redirects the customer to the checkout page.
+  </Accordion>
+  <Accordion title="Do customers get redirected to another app to pay?">
+    With the hosted checkout, the customer pays on the WalletConnect Pay checkout page and is sent back to your success or failure URL. PSPs that want the whole flow inside their own product can use the [Headless SDK](/payments/psps/headless-sdk/overview) instead.
+  </Accordion>
+  <Accordion title="Can customers pay with any asset while I receive my chosen token?">
+    Yes. Customers pay with any supported token on any supported chain. Gas is sponsored, and assets are routed so you receive the asset you chose.
+  </Accordion>
+  <Accordion title="Which wallets and exchanges are supported?">
+    Any WalletConnect-compatible wallet, more than 700 today, plus the exchanges listed in [CEX Coverage](/payments/cex-coverage). See [Wallet Coverage](/payments/wallet-coverage).
+  </Accordion>
+  <Accordion title="How do I stay compliant?">
+    Sanctions and IP screening run before funds move, and you can configure Travel Rule information capture. You keep your own licences and compliance obligations.
+  </Accordion>
+  <Accordion title="Can a marketplace or website use this directly, without a PSP?">
+    Yes. Merchants can onboard directly. Start with the [Merchant Quickstart](/payments/merchant/quickstart), or [contact sales](https://share.hsforms.com/19Dpp4ayYR9uriB3xNAh0JAnxw6s).
+  </Accordion>
+  <Accordion title="Does WalletConnect Pay hold the funds?">
+    No. Funds settle to a wallet you control or out to fiat through a partner.
+  </Accordion>
+</Accordions>
+
+## Get started
+
+<Cards>
+  <Card title="Checkout integration guide" icon={<Icon icon="code" />} href="/payments/ecommerce/integration">
+    Create a payment, redirect the customer and verify the result, step by step.
+  </Card>
+  <Card title="Checkout API reference" icon={<Icon icon="rectangle-terminal" />} href="/payments/ecommerce/api-reference">
+    Endpoints for creating payments and verifying their status.
+  </Card>
+  <Card title="React example" icon={<Icon icon="react" />} href="https://github.com/WalletConnect/walletconnect-pay-examples/tree/main/gateway/headless-checkout">
+    A Next.js reference checkout implementation.
+  </Card>
+  <Card title="JavaScript example" icon={<Icon icon="js" />} href="https://github.com/WalletConnect/walletconnect-pay-examples/tree/main/gateway/headless-checkout-vanilla">
+    A framework-neutral checkout in vanilla TypeScript.
+  </Card>
+  <Card title="PSP integration" icon={<Icon icon="credit-card" />} href="/payments/psps/overview">
+    Offer stablecoin checkout to your merchants through the hosted flow or the Headless SDK.
+  </Card>
+  <Card title="Merchant Quickstart" icon={<Icon icon="store" />} href="/payments/merchant/quickstart">
+    Create a merchant, set up settlement and take your first payment in test mode.
+  </Card>
+  <Card title="In-Store Acceptance" icon={<Icon icon="qrcode" />} href="/payments/in-store-acceptance">
+    Accept the same payments at the till.
+  </Card>
+  <Card title="Contact us" icon={<Icon icon="envelope" />} href="https://share.hsforms.com/19Dpp4ayYR9uriB3xNAh0JAnxw6s">
+    Talk to the WalletConnect Pay team about Online Acceptance.
+  </Card>
+</Cards>

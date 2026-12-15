@@ -166,5 +166,9 @@
   {
     "source": "/wallets/walletguide/certified",
     "destination": "/wallets/walletguide/membership"
+  },
+  {
+    "source": "/payments/ecommerce/overview",
+    "destination": "/payments/online-acceptance"
   }
 ]
