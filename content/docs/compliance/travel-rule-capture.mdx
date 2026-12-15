@@ -1,0 +1,208 @@
+---
+title: "Travel Rule Capture"
+sidebarTitle: "Travel Rule Capture"
+description: "Collect and screen the payer information the Travel Rule requires, inside the payment or verification flow, when the user pays from a self-hosted (non-custodial) wallet."
+---
+
+Travel Rule Capture collects the payer information the Travel Rule requires, screens it, and hands the record to you, the regulated business. It runs inside the WalletConnect Pay or Wallet Verification flow, at the moment the user is already paying or signing from their self-hosted (non-custodial) wallet.
+
+You get the information you need in a structured format, ready for the compliance systems you already run, without building or operating a parallel system.
+
+Travel Rule Capture is not a standalone product. You use it through WalletConnect Pay, where it is on by default when the flow requires it, or through Wallet Verification, where you turn it on.
+
+## Why Travel Rule Capture
+
+A regulated business that receives funds from a self-hosted (non-custodial) wallet has to collect information about the sender. Above the threshold (EUR 1,000 in the EU), it also has to show that the sender controls that wallet.
+
+That is hard to do today:
+
+- **You may not know who is behind the wallet.** A [PSP](/payments/psps/overview), CASP or bank often has no direct relationship with the payer, so there is no easy place to ask for their information.
+- **A separate onboarding step loses users.** Sending the payer to a form outside the payment flow adds friction and drop-off.
+- **Collected information still needs screening.** It is only useful once it has been checked against sanctions lists, before money moves.
+- **Ownership needs proof.** Above the threshold, a name and date of birth are not enough. You also need evidence that the sender controls the wallet.
+
+WalletConnect sits in front of the transfer, so it can ask. Travel Rule Capture collects the information inside the flow, screens it, pairs it with a wallet signature as proof of control, and returns the record to you.
+
+## How it works
+
+### Inside WalletConnect Pay
+
+<Steps>
+  <Step>
+    ### A payment is created
+    A payment is created through WalletConnect Pay, and an IP check runs straight away. Payments from comprehensively sanctioned jurisdictions are blocked.
+  </Step>
+  <Step>
+    ### The payer enters their information
+    If the flow requires Travel Rule information, the payer fills in a short form inside the payment flow. Their name, date of birth and place of birth are screened against sanctions lists.
+  </Step>
+  <Step>
+    ### The payer signs
+    The payer approves the payment with a signature from their wallet. The signing wallet address is taken from the signature and screened again.
+  </Step>
+  <Step>
+    ### Funds move only if every check passes
+    If any check fails, the payment does not go ahead. A sanctions match is a hard stop.
+  </Step>
+</Steps>
+
+A returning payer skips the form. Their information is stored against their wallet, so they go straight to confirmation.
+
+### Inside Wallet Verification
+
+<Steps>
+  <Step>
+    ### You create a verification
+    Your backend creates a verification with one API call.
+  </Step>
+  <Step>
+    ### The user connects, signs and adds their information
+    The user opens the hosted verification page, or your own UI if you integrate headless. They connect their wallet and sign, and add their information if information capture is turned on.
+  </Step>
+  <Step>
+    ### WalletConnect runs the checks
+    WalletConnect checks the signature, screens the wallet and runs the IP check.
+  </Step>
+  <Step>
+    ### You get the record and pay out
+    The verification result and the captured information come back to you. You pay out on your own rails.
+  </Step>
+</Steps>
+
+## Where it works
+
+| Flow | How Travel Rule Capture is used | Who keeps the record | Best for |
+| --- | --- | --- | --- |
+| **WalletConnect Pay** (default) | On by default when the flow requires it. Information is collected and screened before the payment is approved. | WalletConnect, as the party running the payment | In-store acceptance, online acceptance, top-ups and deposits |
+| **Wallet Verification** (optional add-on) | Turned on by you. Information is collected in the same step where the user proves they control the wallet. | You, as the regulated party | Payouts, withdrawals and any flow where you move the money on your own rails |
+
+## What we collect
+
+The required fields follow the jurisdiction and your own compliance rules. Typically:
+
+- Full legal name
+- Date of birth, and place of birth **or** residence address
+- The wallet address, taken from the signature
+- Transaction information: amount, asset, network, time and transaction hash
+
+WalletConnect does not collect beneficiary information. The beneficiary (the merchant or platform) is already your own KYC'd client.
+
+## Key benefits
+
+### Collected inside the flow
+
+Information is captured as part of the payment or verification, not in a separate onboarding step the user can drop out of.
+
+### Collect once, reuse
+
+In WalletConnect Pay, information is stored against the wallet, so a returning payer skips the form and goes straight to confirmation.
+
+### Screened before money moves
+
+Names, dates of birth and wallet addresses are checked against sanctions lists before funds move. A match is a hard stop, enforced automatically.
+
+### Paired with proof of control
+
+The user signs with their wallet, which covers the ownership check required above the threshold.
+
+### Fits your existing systems
+
+The record comes back in a structured format, ready for the compliance tooling and workflows you already run.
+
+### Configurable by region
+
+Required fields change with the jurisdiction and with your own rules, so capture adapts to each region where the Travel Rule applies to you.
+
+## Screening included
+
+| Covered by WalletConnect | Not covered (use your own tools) |
+| --- | --- |
+| Wallet addresses against OFAC, UK, UN and EU sanctions lists | Wallet risk scoring, such as exposure to hacks or mixers |
+| Names and dates of birth against the same lists | Ongoing transaction monitoring (KYT) |
+| IP location, blocking comprehensively sanctioned jurisdictions | KYC and ID document checks |
+| | PEP screening, adverse media and case management |
+
+## Use cases
+
+| Use case | Who it's for | How Travel Rule Capture helps |
+| --- | --- | --- |
+| **In-store and online payments** | PSPs and merchants accepting payments from self-hosted (non-custodial) wallets | Collects and screens payer information inside the WalletConnect Pay checkout, with no extra step for the merchant. |
+| **Top-ups and deposits** | Exchanges, CASPs and platforms that fund accounts from self-hosted (non-custodial) wallets | Captures sender information and proof of control before the deposit is credited. |
+| **Payouts and withdrawals** | Regulated businesses that move funds on their own rails | Adds information capture to Wallet Verification, so you get proof of control and sender information in one step. |
+| **Returning payers** | Any WalletConnect Pay integration with repeat customers | Reuses stored information, so repeat payers go straight to confirmation. |
+
+## Who it's for
+
+- **[PSPs](/payments/psps/overview) and acquirers** that accept stablecoin and crypto payments from self-hosted (non-custodial) wallets on behalf of merchants.
+- **CASPs and exchanges** that receive deposits from, or send withdrawals to, self-hosted (non-custodial) wallets.
+- **Banks and regulated institutions** that need sender information and proof of wallet control for Travel Rule checks.
+
+## Information storage and retention
+
+How information is held depends on which flow you use.
+
+- **[WalletConnect Pay](/payments):** WalletConnect runs the payment, so it holds the compliance record. Information is stored against the wallet so returning payers can skip the form, and is kept for seven years as an AML record.
+- **[Wallet Verification](/compliance/wallet-verification):** You are the regulated party, so you keep the information. By default, WalletConnect stores no personal information, only the signature proof (address, chain, signed message and time). When information capture is turned on, the information is stored in the EU, scoped to your account, never reused for another customer, and handed back to you.
+
+Collected information is stored and managed in line with GDPR.
+
+## Get started
+
+<Cards>
+  <Card title="In-Store Acceptance" href="/payments/in-store-acceptance">
+    Accept payments at the till, with Travel Rule Capture built in.
+  </Card>
+  <Card title="Online Acceptance" href="/payments/online-acceptance">
+    Accept payments at online checkout, with Travel Rule Capture built in.
+  </Card>
+  <Card title="Account top-ups" href="/payments/top-ups">
+    Fund user accounts from self-hosted (non-custodial) wallets and exchanges.
+  </Card>
+  <Card title="Wallet Verification" href="/compliance/wallet-verification">
+    Prove a user controls their wallet, and add information capture in the same step.
+  </Card>
+  <Card title="Wallet Verification Quickstart" href="/compliance/wallet-verification/quickstart">
+    Create your first verification and read the result.
+  </Card>
+  <Card title="Contact us" href="https://share.hsforms.com/19Dpp4ayYR9uriB3xNAh0JAnxw6s">
+    Talk to the team about Travel Rule requirements in your region.
+  </Card>
+</Cards>
+
+## Scope
+
+- **Not standalone:** Travel Rule Capture is only available through [WalletConnect Pay](/payments) or [Wallet Verification](/compliance/wallet-verification). To add it to your own flow without WalletConnect Pay, use Wallet Verification with information capture turned on.
+- **Self-hosted (non-custodial) wallets only:** Transfers between two exchanges (VASP to VASP) need a Travel Rule messaging provider. WalletConnect is not one today.
+- **Collection, not identity verification:** WalletConnect checks that the required fields are present and correctly formatted. It is not a KYC provider and does not verify identity documents.
+- **You stay the regulated party:** WalletConnect is not a VASP or CASP. You keep your compliance obligations. Travel Rule Capture gives you tools that help you meet them.
+- **No automatic re-screening:** A wallet verified in the past is not re-checked automatically. Allow and deny lists are not available today.
+
+## FAQ
+
+### Do I need to turn Travel Rule Capture on in WalletConnect Pay?
+
+No. In WalletConnect Pay it is on by default whenever the flow requires it. In Wallet Verification, information capture is optional and you turn it on.
+
+### Can I use Travel Rule Capture without WalletConnect Pay?
+
+Yes, through Wallet Verification. Turn on information capture, and the user adds their information in the same step where they sign to prove they control the wallet. You then move the funds on your own rails.
+
+### What information is collected?
+
+What the jurisdiction requires. Typically full legal name, date of birth, and place of birth or residence address, plus the wallet address and the transaction information. Required fields can be adjusted to your own compliance rules.
+
+### Does the payer have to fill in the form every time?
+
+No. In WalletConnect Pay, information is stored against the wallet, so a returning payer skips the form.
+
+### What happens if a check fails?
+
+The funds do not move. A sanctions match on the name, date of birth or wallet is a hard stop.
+
+### Does WalletConnect verify the payer's identity?
+
+No. WalletConnect checks that the required fields are present and correctly formatted, and screens them against sanctions lists. It does not run KYC or ID document checks.
+
+### Does it cover transfers between exchanges?
+
+No. Travel Rule Capture covers transfers from self-hosted (non-custodial) wallets. VASP-to-VASP transfers need a Travel Rule messaging provider.

@@ -485,6 +485,7 @@
           "group": "Compliance",
           "pages": [
             "compliance/index",
+            "compliance/travel-rule-capture",
             {
               "group": "Wallet Verification",
               "expanded": true,
