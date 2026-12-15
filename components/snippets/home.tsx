@@ -103,7 +103,7 @@ export function ProductCards() {
       <ProductCard
         title="Wallet Verification"
         description="Prove that a user controls a crypto wallet by having them sign a message."
-        href="/wallet-verification"
+        href="/compliance"
         img="/images/wallet-verification.svg"
         imgDark="/images/wallet-verification-dark.svg"
       />

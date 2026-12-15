@@ -1,0 +1,85 @@
+---
+title: "Compliance"
+sidebarTitle: "Overview"
+description: "Verify wallet control, capture Travel Rule information and screen against sanctions, inside the flows you already run."
+---
+
+WalletConnect gives you the technical controls to meet your compliance obligations when you move digital assets for customers. Use them inside WalletConnect products, or embed them in your own flows.
+
+Verify that a user controls their wallet, capture the information regulators require, and screen against sanctions before the transaction is submitted. Every check returns a record to your systems, so you can show a supervisor what was checked and when.
+
+## The three checks
+
+Wherever you operate, the requirements come down to the same three checks.
+
+| Check | What it means | Covered by |
+| --- | --- | --- |
+| **Establish control of the wallet** | Proof that the user controls the address, not a statement that they do | Wallet Verification |
+| **Capture the information** | The sender information your jurisdiction requires, in the fields it requires | Travel Rule Capture |
+| **Screen before submission** | Sanctions and location checked while the transfer can still be stopped | Sanctions and IP screening, included with both |
+
+## Why build compliance into the flow
+
+The usual approaches leave gaps:
+
+- **Self-declared wallets.** A user saying a wallet is theirs gives you nothing to show a supervisor, and is unlikely to be enough for higher-risk or above-threshold transfers.
+- **A separate onboarding step.** Collecting Travel Rule information outside the payment flow adds a second step users abandon, and information you then reconcile by hand.
+- **Screening after the transaction.** Once the transfer has settled, all you can do is freeze and report.
+- **A separate build per region.** Every new region or market needs a new integration.
+- **Records assembled by hand.** Evidence for a supervisor is manual, incomplete and slow to produce.
+
+WalletConnect runs the checks inside the flow, before money moves, and returns the record to you.
+
+## Compliance features
+
+<Cards>
+  <Card title="Wallet Verification" href="/compliance/wallet-verification">
+    Prove a user controls their wallet with a one-click signature. No funds move and no gas is paid.
+  </Card>
+  <Card title="Travel Rule Capture" href="/compliance/travel-rule-capture">
+    Collect and screen the payer information the Travel Rule requires, inside the payment or verification flow.
+  </Card>
+</Cards>
+
+| Feature | How you get it | Where it works |
+| --- | --- | --- |
+| **Wallet Verification** | Add-on | Any WalletConnect product flow, or embedded in your own flow |
+| **Travel Rule Capture** | Built in | In-store acceptance, online acceptance, top-ups and deposits. In your own flow, through Wallet Verification |
+| **Sanctions and IP screening** | Always on | Included with every feature above. Not sold on its own |
+
+Sanctions screening checks wallet addresses, names and dates of birth against OFAC, UK, UN and EU sanctions lists. IP screening blocks connections from comprehensively sanctioned jurisdictions.
+
+## What WalletConnect provides, and what you keep
+
+| WalletConnect provides | You keep |
+| --- | --- |
+| Cryptographic wallet verification | Your regulatory permissions and licence scope |
+| Travel Rule information capture inside the payment or verification flow | Your KYC and KYB policy and customer due diligence |
+| Sanctions and IP screening before the transaction is submitted | Your risk thresholds and screening policy |
+| A record of every check, returned to your systems | AML case management, transaction monitoring and SAR or STR reporting |
+
+WalletConnect is a technical service provider, not a VASP, CASP or law firm. Using these features does not by itself make you compliant, and you stay responsible for your own regulatory obligations.
+
+## Who it's for
+
+- **[PSPs](/payments/psps/overview) and acquirers** accepting stablecoin and crypto payments from self-hosted (non-custodial) wallets.
+- **Merchants and platforms using [WalletConnect Pay](/payments)**, where Travel Rule Capture and screening are built in.
+- **Exchanges, CASPs and trading platforms** that take deposits from, or pay out to, self-hosted (non-custodial) wallets.
+- **Banks, fintechs and neobanks** that need proof of wallet control and sender information before funds move.
+
+## Get started
+
+<Cards>
+  <Card title="Wallet Verification Quickstart" href="/compliance/wallet-verification/quickstart">
+    Create your first verification and read the result.
+  </Card>
+  <Card title="Travel Rule Capture" href="/compliance/travel-rule-capture">
+    See how information is captured, screened and returned in each flow.
+  </Card>
+  <Card title="WalletConnect Pay" href="/payments">
+    Accept payments with Travel Rule Capture and screening built in.
+  </Card>
+  <Card title="Contact us" href="https://share.hsforms.com/19Dpp4ayYR9uriB3xNAh0JAnxw6s">
+    Talk to the team about the requirements in your region.
+  </Card>
+</Cards>

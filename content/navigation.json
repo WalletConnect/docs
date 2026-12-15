@@ -482,17 +482,24 @@
       ],
       "groups": [
         {
-          "group": "Wallet Verification",
+          "group": "Compliance",
           "pages": [
-            "wallet-verification/index",
+            "compliance/index",
             {
-              "group": "Integration",
+              "group": "Wallet Verification",
               "expanded": true,
               "pages": [
-                "wallet-verification/quickstart",
-                "wallet-verification/dashboard",
-                "wallet-verification/hosted-page",
-                "wallet-verification/attestations"
+                "compliance/wallet-verification/index",
+                {
+                  "group": "Integration",
+                  "expanded": true,
+                  "pages": [
+                    "compliance/wallet-verification/quickstart",
+                    "compliance/wallet-verification/dashboard",
+                    "compliance/wallet-verification/hosted-page",
+                    "compliance/wallet-verification/attestations"
+                  ]
+                }
               ]
             }
           ]

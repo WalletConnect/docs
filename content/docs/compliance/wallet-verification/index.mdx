@@ -39,8 +39,8 @@ sequenceDiagram
 
 1. Your backend creates a verification with your own `reference_id` and a `purpose`. The response includes a one-time `url`.
 2. You send the user that `url` as a link, a redirect, or an embedded iframe.
-3. The user opens the [verification page](/wallet-verification/hosted-page), connects a wallet, and signs a message that names your business and the purpose.
-4. Wallet Verification checks the signature and stores an [attestation](/wallet-verification/attestations).
+3. The user opens the [verification page](/compliance/wallet-verification/hosted-page), connects a wallet, and signs a message that names your business and the purpose.
+4. Wallet Verification checks the signature and stores an [attestation](/compliance/wallet-verification/attestations).
 5. Your backend polls the verification until it reaches a terminal state, then reads the attestation.
 
 <Callout type="info">
@@ -50,16 +50,16 @@ Wallet Verification does not send webhooks. Poll `GET /verifications/{id}` to ge
 ## Get started
 
 <Cards>
-  <Card title="Quickstart" icon={<Icon icon="rocket" />} href="/wallet-verification/quickstart">
+  <Card title="Quickstart" icon={<Icon icon="rocket" />} href="/compliance/wallet-verification/quickstart">
     Create your first verification and read the result.
   </Card>
-  <Card title="Dashboard & API keys" icon={<Icon icon="gauge" />} href="/wallet-verification/dashboard">
+  <Card title="Dashboard & API keys" icon={<Icon icon="gauge" />} href="/compliance/wallet-verification/dashboard">
     Request access, manage API keys, customize the page, and review activity.
   </Card>
-  <Card title="User experience" icon={<Icon icon="window" />} href="/wallet-verification/hosted-page">
+  <Card title="User experience" icon={<Icon icon="window" />} href="/compliance/wallet-verification/hosted-page">
     What your users see, supported wallets, return URLs, and embedding.
   </Card>
-  <Card title="Results & attestations" icon={<Icon icon="file-signature" />} href="/wallet-verification/attestations">
+  <Card title="Results & attestations" icon={<Icon icon="file-signature" />} href="/compliance/wallet-verification/attestations">
     States, the attestation, how to re-check a signature, and the signed message.
   </Card>
 </Cards>

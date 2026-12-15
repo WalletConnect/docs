@@ -4,7 +4,7 @@ description: "What your users see when they verify a wallet, how to return users
 sidebarTitle: "User experience"
 ---
 
-The verification page is where your user connects a wallet and signs the verification message. You get its link as the `url` when you [create a verification](/wallet-verification/quickstart).
+The verification page is where your user connects a wallet and signs the verification message. You get its link as the `url` when you [create a verification](/compliance/wallet-verification/quickstart).
 
 ## What your user sees
 
@@ -17,7 +17,7 @@ The verification page is where your user connects a wallet and signs the verific
 <Steps>
   <Step>
     ### Open the link
-    The page shows your business name, page title, and logo from [Customization](/wallet-verification/dashboard#customization).
+    The page shows your business name, page title, and logo from [Customization](/compliance/wallet-verification/dashboard#customization).
   </Step>
   <Step>
     ### Connect a wallet
@@ -37,7 +37,7 @@ The verification page is where your user connects a wallet and signs the verific
   </Step>
   <Step>
     ### Sign
-    The user signs the message in their wallet. The [signed message](/wallet-verification/attestations#signed-message) names your business and the purpose.
+    The user signs the message in their wallet. The [signed message](/compliance/wallet-verification/attestations#signed-message) names your business and the purpose.
   </Step>
   <Step>
     ### Done
@@ -64,13 +64,13 @@ Set `return_url` when you create a verification to send the user back to your ap
 
 Without a `return_url`, the success screen tells the user they can close the page, and the other buttons close the tab.
 
-The `return_url` must be HTTPS, and its origin must be on your account's allowed list (exact `https://host[:port]`, up to 20 origins). Otherwise create returns `400 invalid_return_url`. See [Integration settings](/wallet-verification/dashboard#integration-settings) to register origins.
+The `return_url` must be HTTPS, and its origin must be on your account's allowed list (exact `https://host[:port]`, up to 20 origins). Otherwise create returns `400 invalid_return_url`. See [Integration settings](/compliance/wallet-verification/dashboard#integration-settings) to register origins.
 
 ## Embed in an iframe
 
 You can show the verification page inside your app in an iframe. The page can only be framed by origins on your account's embedding list. Without one, the page refuses to be framed (`frame-ancestors 'none'`).
 
-Embedding origins are `https://host` or `https://*.host`, up to 20. Each host must be a registrable domain. IP addresses, `localhost`, and bare platform suffixes such as `*.vercel.app` are not allowed. See [Integration settings](/wallet-verification/dashboard#integration-settings) to register origins.
+Embedding origins are `https://host` or `https://*.host`, up to 20. Each host must be a registrable domain. IP addresses, `localhost`, and bare platform suffixes such as `*.vercel.app` are not allowed. See [Integration settings](/compliance/wallet-verification/dashboard#integration-settings) to register origins.
 
 The page is served from these origins:
 
@@ -120,4 +120,4 @@ An EVM address is the same on every EVM chain. A verification proves control of 
 
 - Multi-signature wallets that need more than one approver, such as a Safe with a threshold above 1, are not supported yet. Today such a verification ends as `failed`. Multisig support is planned.
 - Solana program-derived addresses are not supported.
-- Allowed return-URL and embedding origins are not self-serve yet. See [Integration settings](/wallet-verification/dashboard#integration-settings).
+- Allowed return-URL and embedding origins are not self-serve yet. See [Integration settings](/compliance/wallet-verification/dashboard#integration-settings).
