@@ -26,7 +26,7 @@ The MCP endpoint is:
 https://mcp.walletconnect.com/mcp
 ```
 
-<Tabs items={["Claude Code", "Claude and Claude Desktop", "Other MCP clients"]}>
+<Tabs items={["Claude Code", "Claude and Claude Desktop", "Perplexity", "Other MCP clients"]}>
 <Tab value="Claude Code">
 
 ```bash
@@ -39,6 +39,17 @@ Then start `claude`, run `/mcp`, select **walletconnect** and sign in.
 <Tab value="Claude and Claude Desktop">
 
 Add `https://mcp.walletconnect.com/mcp` as a custom connector in **Settings → Connectors**, then select **Connect**.
+
+</Tab>
+<Tab value="Perplexity">
+
+WalletConnect is listed in Perplexity's plugin directory, so you don't need to enter the endpoint.
+
+1. Open [**Plugins**](https://www.perplexity.ai/plugins) in the Perplexity sidebar.
+2. Search for `WalletConnect` and open the **WalletConnect** connector, published by WalletConnect.
+3. Select **Connect** and finish the sign-in.
+
+In an Enterprise organization, you can only use the connectors your organization has enabled for your role.
 
 </Tab>
 <Tab value="Other MCP clients">
@@ -73,7 +84,7 @@ The pairing link works like a password: anyone who scans it pairs their wallet t
 
 ## Check the URL to ensure a safe connection
 
-Until the WalletConnect for Agents MCP appears in AI app directories, you need to add it manually by pasting an endpoint into your AI client.
+In Perplexity, add WalletConnect from the [plugin directory](https://www.perplexity.ai/plugins). In other AI clients, you need to add it manually by pasting an endpoint.
 
 **Only use the official endpoint: `https://mcp.walletconnect.com/mcp`.** The safest way to get it is directly from WalletConnect's documentation, rather than from social replies, DMs or ads.
 
