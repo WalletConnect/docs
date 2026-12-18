@@ -102,7 +102,7 @@ export function ProductCards() {
       />
       <ProductCard
         title="Compliance"
-        description="Prove that a user controls a crypto wallet by having them sign a message."
+        description="Unlock Wallet Verification and Travel Rule capture to meet compliance obligations"
         href="/compliance"
         img="/images/wallet-verification.svg"
         imgDark="/images/wallet-verification-dark.svg"
