@@ -480,21 +480,24 @@
           "hidden": true
         }
       ],
+      "pages": [
+        "compliance/index"
+      ],
       "groups": [
         {
-          "group": "Wallet Verification",
+          "group": "Features",
           "pages": [
-            "wallet-verification/index",
             {
-              "group": "Integration",
-              "expanded": true,
+              "group": "Wallet Verification",
               "pages": [
-                "wallet-verification/quickstart",
-                "wallet-verification/dashboard",
-                "wallet-verification/hosted-page",
-                "wallet-verification/attestations"
+                "compliance/wallet-verification/index",
+                "compliance/wallet-verification/quickstart",
+                "compliance/wallet-verification/dashboard",
+                "compliance/wallet-verification/hosted-page",
+                "compliance/wallet-verification/attestations"
               ]
-            }
+            },
+            "compliance/travel-rule-capture"
           ]
         }
       ]

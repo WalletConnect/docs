@@ -152,10 +152,6 @@
     "destination": "/payments"
   },
   {
-    "source": "/wallet-verification/overview",
-    "destination": "/wallet-verification"
-  },
-  {
     "source": "/wallets/guides/tonconnect-walletconnect",
     "destination": "/apps/guides/tonconnect-walletconnect"
   },
@@ -170,5 +166,17 @@
   {
     "source": "/payments/ecommerce/overview",
     "destination": "/payments/online-acceptance"
+  },
+  {
+    "source": "/wallet-verification/overview",
+    "destination": "/compliance/wallet-verification"
+  },
+  {
+    "source": "/wallet-verification",
+    "destination": "/compliance/wallet-verification"
+  },
+  {
+    "source": "/wallet-verification/:slug*",
+    "destination": "/compliance/wallet-verification/:slug*"
   }
 ]
