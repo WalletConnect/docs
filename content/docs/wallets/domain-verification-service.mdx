@@ -1,0 +1,145 @@
+---
+title: "Domain Verification Service for wallets"
+sidebarTitle: "Domain Verification Service"
+description: "Show users which domain a connection or signature request comes from, and whether WalletConnect verified it."
+noindex: true
+---
+
+<Callout type="warning" title="Preview: not generally available">
+The Domain Verification Service is a preview. The SDK support on this page is in preview builds of the WalletConnect SDKs and is not released yet: names, fields and events can still change. This page is unlisted until launch.
+</Callout>
+
+Apps that use the Domain Verification Service sign each connection and signature request with a key their domain publishes (see [Domain Verification Service for apps](/apps/domain-verification-service)). The Relay checks that App Signature against the domain's keys and attaches a statement, signed by WalletConnect, saying which domain the request comes from and, once WalletConnect has reviewed the business behind it, the app's name and icon.
+
+Each app's domain publishes a DID document (`/.well-known/did.json`) with its keys, and a DNS TXT record at `_did.<domain>` holding the document's hash, so changing what a domain vouches for takes both its web host and its DNS.
+
+The wallet SDK checks that statement, and that the App Signature is for the exact message your wallet decrypted. It hands you the result as the app's usual metadata, so the name, URL and icon you show come from WalletConnect, never from what the app claims about itself.
+
+## What your wallet receives
+
+The app's metadata keeps its usual shape, plus one new field, `organizationName`. These fields are set by WalletConnect:
+
+| Field | With a verified domain | Without one |
+| --- | --- | --- |
+| `url` | `https://` and the verified domain, always in ASCII (punycode for non-ASCII names). | `""` |
+| `name` | The project name WalletConnect reviewed. `""` until WalletConnect has reviewed the business. | `""` |
+| `icons` | `[icon]`: the icon WalletConnect reviewed, hosted by WalletConnect. `[]` until reviewed. | `[]` |
+| `organizationName` | The reviewed legal name of the organization behind the app. Set only once WalletConnect has reviewed the business, and only on requests signed with that organization's keys. | Absent |
+| `description`, `redirect` | From the app, as before. They are not verified. | From the app |
+
+You find this metadata where you read it today:
+
+- `session_proposal`: `params.proposer.metadata`;
+- `session_authenticate`: `params.requester.metadata`;
+- an active session: `session.peer.metadata`.
+
+In the JavaScript SDK, `verifyContext.verified.organizationName` also holds the organization's name. In the Rust core of the Swift and Kotlin SDKs, read it from `SessionProposal.metadata.organizationName`, `Session.peerMetadata.organizationName` or `verifyContext.organizationName`.
+
+A session is tied to the first domain that signs on it. If its proposal was unsigned, the session takes the identity of the first signed request on it. In the JavaScript SDK, `session.appDomain` holds that domain.
+
+## What to show
+
+| State | How to tell | What to show |
+| --- | --- | --- |
+| **Business verified** | `url`, `name`, `icons` and `organizationName` are set. | The reviewed project name and icon, "by" the organization's reviewed name, the domain, and a checkmark. |
+| **Domain verified** | `url` is set, `name` is empty. | The domain. |
+| **Unverified** | `url` is empty. | That the app is unverified. There is no name or icon to show. |
+| **Known scam** | `verifyContext.verified.isScam` is `true`. | A strong warning, or block the request. It applies on top of any other state. |
+
+A domain that WalletConnect flags as a scam, or as a look-alike of another domain, can't become verified without WalletConnect's review, so it reaches your wallet unverified, and a domain flagged as a scam also carries `isScam`.
+
+Once an app's domain is verified, its requests either arrive verified or don't arrive at all: the Relay refuses unsigned ones. Only while WalletConnect is still monitoring a domain, before it is verified, can its requests arrive unverified.
+
+These screens from WalletConnect's example wallet show one way to present each state:
+
+<figure>
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-business-verified.webp" alt={`A wallet's connection request from a Business verified app: its icon, "Example App · by Example Inc." with a checkmark, the domain app.example.com, and a green "Business verified" badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Business verified</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-domain-verified.webp" alt={`A wallet's connection request from a Domain verified app: a globe icon, the domain app.example.com, and a "Domain verified" badge, with no name or icon from the app`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Domain verified</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same Business verified app: "Example App · by Example Inc." with a checkmark, app.example.com and the "Business verified" badge, the message "Sign in to Example App", and Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Signed request, same identity</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-unverified.webp" alt={`A wallet's connection request from an unverified app: a question mark icon, "Unverified app", an Unverified badge, and the note "Nothing confirms who sent this: the app didn't sign it, or WalletConnect couldn't vouch for its signature."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Unverified: an unsigned request from a domain that is not verified or still in Monitoring</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-scam.webp" alt={`A wallet's connection request from a known scam: the unverified state, with a red warning "Known scam. WalletConnect flags this app as malicious."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, as a warning</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-blocked.webp" alt={`A wallet blocking a request from a known scam: "Request blocked", the domain app.examp1e.com, a Blocked badge, and "This domain is known to steal funds, so the request can't go ahead." with a Close button`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, blocked by the wallet</p>
+    </div>
+  </div>
+
+  <figcaption>One way to present each state, from WalletConnect's example wallet (example app and domains).</figcaption>
+</figure>
+
+Requests the SDK can't trust never reach your handlers (see [Requests the SDK drops](#requests-the-sdk-drops)), so every request you see either has a verified identity or none.
+
+## Handle it with the SDK
+
+In the JavaScript SDK (`@walletconnect/sign-client`), read the metadata in your existing handlers:
+
+```typescript title="wallet.ts"
+signClient.on("session_proposal", ({ id, params, verifyContext }) => {
+  const { name, url, icons, organizationName } = params.proposer.metadata;
+  const isScam = verifyContext.verified.isScam === true;
+
+  showProposal({
+    id,
+    domain: url ? new URL(url).hostname : undefined, // undefined: unverified
+    name: name || undefined, // set once WalletConnect reviewed the business
+    organization: organizationName, // shown as "by <organizationName>"
+    icon: icons[0],
+    isScam,
+  });
+});
+
+signClient.on("session_request", ({ topic, id, params, verifyContext }) => {
+  const session = signClient.session.get(topic);
+  const { name, url, icons, organizationName } = session.peer.metadata;
+  // Show the request with the same identity and warnings as the proposal.
+});
+```
+
+`verifyContext` is filled from the same statement: `validation` is `VALID` when the domain is verified and `UNKNOWN` otherwise, `origin` is the verified `https://` domain or `""`, and `isScam` carries WalletConnect's scam flag. Read `isScam` from `verifyContext`, and the name, URL and icon from the metadata.
+
+The Rust core of the Swift and Kotlin SDKs works the same way: `SessionProposal.metadata` and `Session.peerMetadata` hold the verified `name`, `url`, `icons` and `organizationName`, and `verifyContext` holds `origin`, `validation`, `isScam` and `organizationName`.
+
+## Requests the SDK drops
+
+The SDK drops these requests before your handlers see them, answers the app with an error, and fires an event you can log:
+
+| Event | When |
+| --- | --- |
+| `app_signature_mismatch` | The App Signature is for another message. The request is answered with the JSON-RPC error `-32600` `app_signature_mismatch`. For a proposal, `pair()` rejects with `app_signature_mismatch`. |
+| `app_signature_required` | An unsigned request on a session tied to a domain. `domain` is that domain. |
+| `app_signature_domain_changed` | A request signed by another domain than the one the session is tied to. `domain` is the session's domain, `signedBy` the request's. |
+
+One more event reports a request that is still delivered:
+
+| Event | When |
+| --- | --- |
+| `app_statement_invalid` | A signed request whose WalletConnect statement doesn't check out. It is delivered with an empty `name`, `url` and `icons`, so you show it as unverified. `reason` says why, for example `statement_expired`. |
+
+```typescript
+signClient.on("app_signature_mismatch", ({ topic, id, method }) => {
+  logger.warn({ topic, id, method }, "dropped a request with a mismatched App Signature");
+});
+signClient.on("app_statement_invalid", ({ domain, reason }) => {
+  logger.warn({ domain, reason }, "WalletConnect statement didn't check out");
+});
+```
+
+The Rust core of the Swift and Kotlin SDKs fires the same events as `SignEvent` cases: `AppSignatureMismatch`, `AppSignatureRequired`, `AppSignatureDomainChanged` and `AppStatementInvalid`.
+
+The JavaScript SDK also has a `tagCheck` option (`"off"`, `"observe"` or `"enforce"`, default `"observe"`) for requests that arrive under another method's message tag. With `"observe"` it fires `tag_mismatch` and handles the request as usual. With `"enforce"` it also drops the request and answers it with a `tag_mismatch` error.

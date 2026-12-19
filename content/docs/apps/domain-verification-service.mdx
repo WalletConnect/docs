@@ -1,0 +1,380 @@
+---
+title: "Domain Verification Service"
+sidebarTitle: "Domain Verification Service"
+description: "Prove that your app controls its domain, sign its requests with App Signatures, and keep the verification healthy."
+noindex: true
+---
+
+<Callout type="warning" title="Preview: not generally available">
+The Domain Verification Service is a preview. Domain verification and App Signatures are not generally available yet, and the formats, limits and timings on this page can still change. This page is unlisted until launch.
+</Callout>
+
+With the Domain Verification Service, wallets show your app's domain on its connection and signature requests only when two things are true:
+
+- **Your domain is verified.** The domain publishes a DID document (`did:web`) that names your WalletConnect organization and your public signing keys, plus a DNS TXT record with the document's hash. WalletConnect checks both when you enrol and keeps checking them.
+- **Your requests carry an App Signature.** Your backend signs each request with a key from that document. The Relay checks the signature before it delivers the request, and the wallet checks that it matches the message it decrypted.
+
+Once both hold, wallets show the app as **Domain verified**. A WalletConnect review of your business adds your project's reviewed name and icon, "by" your organization's reviewed name, and a checkmark (**Business verified**). [Domain Verification Service for wallets](/wallets/domain-verification-service) describes what wallets receive and show.
+
+Until your domain is **Domain Verified**, problems with its verification never stop your app's traffic: a request whose signature WalletConnect can't vouch for is delivered without it, and wallets show it as unverified. Once it is Domain Verified, App Signatures are required, and the Relay refuses unsigned requests from pages on your domain (see [Verification status](#verification-status)).
+
+
+## What users see
+
+These screens are from WalletConnect's example wallet; your users' wallets show the same states in their own design.
+
+<figure>
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 320px))', gap: '1rem', justifyContent: 'center' }}>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-business-verified.webp" alt={`A wallet's connection request from a Business verified app: its icon, "Example App · by Example Inc." with a checkmark, the domain app.example.com, and a green "Business verified" badge`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Business verified</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-domain-verified.webp" alt={`A wallet's connection request from a Domain verified app: a globe icon, the domain app.example.com, and a "Domain verified" badge, with no name or icon from the app`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Domain verified</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-signed-request.webp" alt={`A wallet's signature request from the same Business verified app: "Example App · by Example Inc." with a checkmark, app.example.com and the "Business verified" badge, the message "Sign in to Example App", and Decline and Sign buttons`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Signed request, same identity</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-unverified.webp" alt={`A wallet's connection request from an unverified app: a question mark icon, "Unverified app", an Unverified badge, and the note "Nothing confirms who sent this: the app didn't sign it, or WalletConnect couldn't vouch for its signature."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Unverified: an unsigned request from a domain that is not verified or still in Monitoring</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-scam.webp" alt={`A wallet's connection request from a known scam: the unverified state, with a red warning "Known scam. WalletConnect flags this app as malicious."`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, as a warning</p>
+    </div>
+    <div style={{ maxWidth: 320 }}>
+      <img src="/images/domain-verification-service/wallet-blocked.webp" alt={`A wallet blocking a request from a known scam: "Request blocked", the domain app.examp1e.com, a Blocked badge, and "This domain is known to steal funds, so the request can't go ahead." with a Close button`} width="320" style={{ width: '100%', height: 'auto' }} className="rounded-lg" />
+      <p style={{ textAlign: 'center', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>Known scam, blocked by the wallet</p>
+    </div>
+  </div>
+
+  <figcaption>The example wallet's screens for each state (example app and domains).</figcaption>
+</figure>
+
+## What to publish
+
+You publish two things. Both are required, when you enrol and at every re-check, so changing what your domain vouches for takes both your web host and your DNS zone. Someone who briefly controls only one of them can't change it.
+
+### The DID document
+
+Serve a [`did:web`](https://w3c-ccg.github.io/did-method-web/) DID document at `https://<domain>/.well-known/did.json`, with a `200` response. For `app.example.com`:
+
+```json title="did.json"
+{
+  "@context": ["https://www.w3.org/ns/did/v1"],
+  "id": "did:web:app.example.com",
+  "verificationMethod": [
+    {
+      "id": "did:web:app.example.com#xEaWvcEI5G1vWtABCVLS6uD4LF7KZS17AKnr4fGixEw",
+      "type": "JsonWebKey",
+      "controller": "did:web:app.example.com",
+      "publicKeyJwk": {
+        "kty": "EC",
+        "crv": "P-384",
+        "x": "…",
+        "y": "…",
+        "alg": "ES384",
+        "use": "sig"
+      }
+    }
+  ],
+  "assertionMethod": [
+    "did:web:app.example.com#xEaWvcEI5G1vWtABCVLS6uD4LF7KZS17AKnr4fGixEw"
+  ],
+  "service": [
+    {
+      "id": "did:web:app.example.com#walletconnect",
+      "type": "WalletConnectVerify",
+      "serviceEndpoint": {
+        "allowed_organizations": ["wc_domain_verification_organization_0123abcd…"],
+        "allowed_projects": ["wc_domain_verification_project_0123abcd…"]
+      }
+    }
+  ]
+}
+```
+
+The Dashboard generates this document for you, together with its TXT record: paste your public keys on the domain's page, and copy both.
+
+<figure>
+  ![The domain's page in the WalletConnect Dashboard, showing the organization's verification ID, a pasted public key, the generated did.json and the _did TXT record name and value to publish](/images/domain-verification-service/dashboard-publish.png)
+
+  <figcaption>The domain's page generates <code>did.json</code> and its <code>_did</code> TXT record (example domain).</figcaption>
+</figure>
+
+What each part holds:
+
+| Member | Required | What it holds |
+| --- | --- | --- |
+| `id` | Yes | `did:web:<domain>`, exactly the domain you verify: lowercase, punycode for non-ASCII names, no port and no path. |
+| `verificationMethod` | Yes | Your public signing keys, one entry per key: `type` `JsonWebKey`, `controller` the document's `id`, `publicKeyJwk` the public key, and `id` the document's `id` followed by `#` and the key's ID, its RFC 7638 thumbprint (the Dashboard shows it). |
+| `assertionMethod` | Yes | The keys that sign your App Signatures, as references to entries in `verificationMethod` (`did:web:<domain>#<thumbprint>`, or just `#<thumbprint>`). Only keys listed here are App Signature keys: other verification methods are ignored, so the document can serve other purposes too. Use `[]` to publish no keys. |
+| `service` | Yes | Exactly one entry with `type` `WalletConnectVerify`. Other services are ignored. |
+| `alsoKnownAs` | No | Other DIDs for the same domain, such as its [`did:webvh` DID](#optional-didwebvh). |
+
+The `WalletConnectVerify` service's `serviceEndpoint` holds your domain verification IDs:
+
+| Field | Required | What it holds |
+| --- | --- | --- |
+| `allowed_organizations` | Yes | 1 to 32 domain verification IDs, each `wc_domain_verification_organization_` followed by letters, digits, `_` or `-`. Copy your organization's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com). Several organizations can share a domain, which also lets you move a domain to another organization without downtime. |
+| `allowed_projects` | No | Up to 256 project verification IDs, each `wc_domain_verification_project_` followed by 32 lowercase hex characters, to limit the domain to those projects. Copy a project's ID from the domain's page in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), next to your organization's. Without `allowed_projects`, every project in the listed organizations can use the domain. A request from a project the list leaves out isn't refused: its App Signature is dropped and wallets show it as unverified (`project_not_allowed`). Project IDs (`wc_proj_...`) and API keys are refused, so your internal IDs and credentials stay out of a public file. |
+
+You can list up to 16 App Signature keys. Only two algorithms are accepted, ES384 and ML-DSA-44; ES256 (P-256) and every other algorithm are not supported. Each `publicKeyJwk` is one of:
+
+- **ES384:** `"kty": "EC"`, `"crv": "P-384"`, `x` and `y`, and `"alg": "ES384"` if `alg` is set. P-256 (ES256) keys are refused.
+- **ML-DSA-44** (post-quantum, RFC 9964): `"kty": "AKP"`, `"alg": "ML-DSA-44"` (required), and `pub`, the 1312-byte public key as unpadded base64url.
+
+The whole document is refused if anything in it is invalid, including a key with a private member (`d`, `priv`), a reference in `assertionMethod` that points to no key, or one key id used for two keys. Unknown members are ignored.
+
+### The DNS TXT record
+
+Add a TXT record at `_did.<domain>` that names the DID and holds the document's hash:
+
+```bash
+_did.app.example.com.  TXT  "v=did1; did=did:web:app.example.com; h=zQm…"
+```
+
+- `v=did1` must come first. TXT records at that name that don't start with it are ignored, so they can share the name with other records.
+- `did` is `did:web:<domain>`, the document's `id`.
+- `h` is the document's hash: the [JCS (RFC 8785)](https://www.rfc-editor.org/rfc/rfc8785) form of `did.json`, hashed with SHA-256, wrapped as a sha2-256 multihash and written as base58btc multibase (so it starts with `z`). Only sha2-256 is accepted. A record without `h` never verifies.
+
+The record holds only the hash: keys and organizations come from the document. You can have several `v=did1` records at that name, and one matching is enough. That is what lets you change the document safely ([below](#change-the-document-safely)).
+
+WalletConnect reads the record directly from your domain's authoritative nameservers, not through a DNS cache, so a **Refresh** sees a change to it at once.
+
+<Callout>
+The hash covers the document's content, not its formatting: re-indenting, minifying or reordering members leaves `h` unchanged. Any change to a value, such as a new key or organization, needs a new `h`.
+</Callout>
+
+### Compute the hash
+
+The domain's page in the Dashboard shows the exact `h` value for your document. To compute it yourself, this Node.js script (with the `canonicalize` and `bs58` packages) prints it for a local file:
+
+```javascript title="did-hash.mjs"
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import canonicalize from "canonicalize";
+import bs58 from "bs58";
+
+const doc = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const digest = createHash("sha256").update(canonicalize(doc)).digest();
+const multihash = Buffer.concat([Buffer.from([0x12, 0x20]), digest]);
+console.log("z" + bs58.encode(multihash));
+```
+
+Run `node did-hash.mjs did.json`. To hash the document as your server serves it, download it first with `curl -s https://app.example.com/.well-known/did.json -o did.json`.
+
+To see which TXT values DNS serves right now:
+
+```bash
+dig +short TXT _did.app.example.com
+```
+
+### Optional: did:webvh
+
+If you also want a [`did:webvh`](https://identity.foundation/didwebvh/v1.0/) DID, whose history is a signed log anyone can verify, publish both:
+
+- the did:webvh 1.0 log at `https://<domain>/.well-known/did.jsonl`;
+- `did.json` as before, equal to the `did:web` form of the log's latest entry, as the did:webvh spec describes for publishing a parallel `did:web` DID (it lists the `did:webvh` DID in `alsoKnownAs`).
+
+Then name the `did:webvh` DID in the TXT record, with the same `h` of `did.json`:
+
+```bash
+_did.app.example.com.  TXT  "v=did1; did=did:webvh:<SCID>:app.example.com; h=zQm…"
+```
+
+WalletConnect then also verifies the log: the SCID, every entry's hash and version, and every entry's signature by an authorized update key. The record passes only if the log verifies, its SCID matches the record, and `did.json` matches its latest entry. Logs that require witnesses are refused.
+
+## Enrol your domain
+
+1. Generate a signing key on your backend, ideally in a KMS or HSM. Never put the private key in a frontend.
+2. Add the domain to your project's domain allowlist in the [WalletConnect Dashboard](https://dashboard.walletconnect.com), then copy your organization's domain verification ID from the domain's page.
+3. Publish `did.json` and its TXT record.
+4. Click **Refresh** on the domain's page. WalletConnect reads the document and the TXT record. On the domain's first verification, what it finds applies at once and the domain starts **Monitoring**.
+5. [Sign your app's requests](#app-signatures). The domain becomes **Domain Verified** once enough of them are signed, or when you click **Require app signatures now**.
+
+<figure>
+  ![The Status section of a domain's page in the WalletConnect Dashboard: the domain's status, with its last check time, allowlisted origin and App Signature key, and a Refresh button](/images/domain-verification-service/dashboard-status.png)
+
+  <figcaption>The Status section after a successful Refresh (example domain).</figcaption>
+</figure>
+
+### Verification status
+
+| Status | What it means |
+| --- | --- |
+| **Not verified** | The domain isn't enrolled, or its verification was turned off or reset. Its requests are delivered unsigned, and wallets show them as unverified. |
+| **Monitoring** | The document and TXT record pass every check. A request with a valid App Signature shows as verified in wallets. An unsigned request is still delivered, and shows as unverified. |
+| **Domain Verified** | App Signatures are required. The Relay refuses unsigned requests from pages on your domain (`app_signature_required`), connection requests included. |
+
+Every 6 hours during Monitoring, WalletConnect looks at the domain's requests over the past 24 hours. Once at least **90%** of them carry a valid App Signature, the domain becomes Domain Verified automatically. There is no minimum number of requests, but a domain with no requests in that window stays in Monitoring. If the domain doesn't reach 90% within **14 days** of Monitoring starting, it resets to not verified; click **Refresh** to start again.
+
+The domain's page shows the share of signed requests over the past 24 hours and the past hour. While unsigned requests are allowed, anyone can send them from a page that claims your domain: wallets show them as unverified, but they're delivered. Once every frontend on the domain signs, you don't need to wait: click **Require app signatures now**.
+
+Once the domain is Domain Verified, App Signatures stay required. A request whose signature the Relay drops ([below](#why-a-signed-request-shows-as-unverified)) counts as unsigned and is refused. The only way to stop requiring signatures is to turn verification off on the domain's page, which applies at once: the domain goes back to not verified, and its requests are delivered without your domain.
+
+Every organization on the domain is emailed when the domain starts Monitoring, becomes Domain Verified, resets or is turned off.
+
+### Refresh errors
+
+| Error | Fix |
+| --- | --- |
+| `document_not_found` | `https://<domain>/.well-known/did.json` must answer `200`. |
+| `txt_missing` | Add a `v=did1` TXT record at `_did.<domain>`, and wait for DNS. |
+| `txt_mismatch` | No `v=did1` TXT record matches the document. The error says why each record failed and shows the exact record WalletConnect expects for the document it fetched, such as `_did.app.example.com TXT "v=did1; did=did:web:app.example.com; h=zQm…"`: add a TXT record with that value. |
+| `invalid_document` | Something other than the keys is malformed, such as an organization ID or a limit. |
+| `invalid_keys` | A key isn't a valid ES384 or ML-DSA-44 public JWK, has a private member, or shares its key id with another key. |
+| `organization_not_allowed` | Your organization's domain verification ID isn't in `allowed_organizations`. |
+| `domain_flagged` | WalletConnect flags the domain as a scam or a look-alike. Its first verification waits for WalletConnect's review. |
+
+## Changes to the domain
+
+WalletConnect re-reads every enrolled domain: hourly while a change is pending, daily for the first 30 days after the domain is verified, and weekly after that. A **Refresh** reads it at once. Any difference from what's on file is a **pending change**: a key, organization or allowed project added or removed, or a failure (the document is gone or doesn't parse, or no `_did` TXT record matches it). A pending change applies automatically **24 hours** after it's detected. If the domain goes back to matching what's on file, the pending change is cleared.
+
+The 24 hours stop someone who briefly controls your DNS and your hosting from swapping in their own key or organization unnoticed. Every organization on the domain is emailed when a change is detected, rejected or applied, so an owner sees a change it didn't make, with a day to act on it.
+
+**Refresh** on the domain's page shows the pending change against what's on file: what it adds and what it removes. You can:
+
+- **Approve** it, and it applies at once. Only an organization that was on file before the change can approve it, so an organization the change adds can't approve its own addition.
+- **Reject** it. The last approved document then stays in force for **7 days**, giving you time to fix your DNS and hosting. Any organization on file can reject a change, once, and the 7 days can't be extended: after them, what the domain publishes applies.
+- Do nothing, and it applies after 24 hours.
+
+The domain's page lists each key as:
+
+| State | What it means |
+| --- | --- |
+| **Pending** | Added by a pending change, with the time it activates. Its signatures are dropped (`key_not_yet_valid`) until the change applies. |
+| **Active** | On file. Its signatures verify. |
+| **Removing** | Removed by a pending change. Its signatures verify until the change applies. |
+
+A failure that applies removes every key; the organizations stay on file. Once the domain is Domain Verified, that refuses your app's requests until you fix the document, click **Refresh** and approve the change, or turn verification off.
+
+Because the hash is pinned in DNS, someone who controls only your website can't add a key or an organization: changing or removing the document only causes a failure, which you can reject.
+
+### Block the domain
+
+As a last resort, for example when a change you didn't make has already applied, any organization that was on file within the past 7 days can **block** the domain's traffic for 24 hours: the Relay refuses its requests. Any organization on file can lift the block at once. Every organization on the domain is emailed when it is blocked and unblocked.
+
+The 7 days mean an organization that a hijacked document removed can still block the domain.
+
+### Why a signed request shows as unverified
+
+A signature the Relay can't match to a valid key for your project isn't refused: the Relay drops it and delivers the request as if it were unsigned. Once the domain is Domain Verified, that request is then refused as unsigned. The reasons:
+
+| Reason | What it means | Fix |
+| --- | --- | --- |
+| `key_not_yet_valid` | The key is pending: the change that adds it hasn't applied yet. | Approve the change on the domain's page, or wait for it to apply. |
+| `project_not_allowed` | The domain's `allowed_projects` doesn't list the project that sent the request. | Add the project's verification ID to `allowed_projects`, publish, click **Refresh** and approve the change. |
+| `unknown_key` | The domain doesn't list the key: it was never published, a change removed it, or an applied failure removed every key. | Fix the document or its TXT record (the domain's page shows the last check's error), click **Refresh** and approve the change, or sign with a listed key. |
+| `domain_not_in_organization` | The domain isn't verified for your organization (never enrolled, or a change removed your organization). | Enrol the domain, or add your organization back to `allowed_organizations`, click **Refresh** and have an organization on file approve the change. |
+
+A signature that is itself wrong (malformed, expired, for another page's `Origin`, another message or another connection, or not matching its key) is still refused with `invalid_app_signature`.
+
+## Change the document safely
+
+A re-check that finds a document no TXT record matches detects a failure, which removes your keys 24 hours later unless you act on it. Change the document in this order, so every read passes:
+
+<Steps>
+  <Step>
+    ### Add a TXT record for the new document
+
+    Compute the `h` of the new document and add a second `v=did1` TXT record at `_did.<domain>` with it. Keep the old record: it still vouches for the document you serve now.
+  </Step>
+  <Step>
+    ### Wait for DNS
+
+    Wait until `dig +short TXT _did.<domain>` shows the new value next to the old one.
+  </Step>
+  <Step>
+    ### Replace the document
+
+    Serve the new `did.json` (and, with did:webvh, the updated `did.jsonl`). Both the old and the new document now have a matching TXT record, so a re-check at any moment passes.
+  </Step>
+  <Step>
+    ### Refresh and approve
+
+    Click **Refresh** on the domain's page, check the change it shows, and click **Approve**: it applies at once. If Refresh fails with `txt_mismatch`, add the TXT value the error shows.
+  </Step>
+  <Step>
+    ### Remove the old TXT record
+
+    Once the change has applied, delete the old TXT record.
+  </Step>
+</Steps>
+
+<Callout type="idea">
+The domain's page in the Dashboard has a guided **Change your document** flow: paste, upload or link the new document, and it computes the TXT value to add, walks you through these steps, and checks whether DNS serves the new value yet.
+</Callout>
+
+<figure>
+  ![The Change your document flow in the WalletConnect Dashboard: a pasted did.json, the new TXT record to add, a Check DNS button reporting the value isn't visible yet, then the steps to replace the file, refresh and remove the old record](/images/domain-verification-service/dashboard-check-dns.png)
+
+  <figcaption>Change your document: Check DNS says whether DNS serves the new record yet (example domain).</figcaption>
+</figure>
+
+## Rotate a key
+
+Overlap the old and the new key so signing never stops:
+
+1. **Add** the new public key next to the old one, publish the document following [Change the document safely](#change-the-document-safely), and approve the change. The new key is active at once, and the old one keeps working. Without your approval, the new key activates 24 hours later.
+2. **Switch** your backend to the new private key.
+3. **Remove** the old key from the document the same way, and approve the change. The old key stops working at once.
+4. **Delete** the old private key.
+
+If a private key leaks, remove it at once: publish the document without it, click **Refresh** and approve the change, and the key stops working within seconds. Keep a second, unused key in the document ahead of time so your backend can switch to it right away.
+
+To move to post-quantum signatures, rotate from an ES384 key to an ML-DSA-44 key the same way.
+
+## App Signatures
+
+Your backend signs every connection and signature request your app sends through WalletConnect. The signature is a short-lived JWT:
+
+| Claim or header | Value |
+| --- | --- |
+| `alg` (header) | Your key's algorithm: `ES384` or `ML-DSA-44`. ES256 is not supported. |
+| `kid` (header) | The key ID shown in the Dashboard and in `did.json`. |
+| `iss` | Your domain, as a bare lowercase hostname such as `app.example.com` (punycode for non-ASCII names). It must match the page's `Origin`. |
+| `sub` | The SHA-256 of the message's exact plaintext bytes, as unpadded base64url. |
+| `exp` | Unix seconds, about 2 minutes ahead. The Relay accepts at most 10 minutes ahead, and allows 60 seconds of clock skew. |
+| `cnx` | WalletConnect v3 only: the connection the message is for, so the signature can't be replayed on another connection. |
+
+<Callout type="warning">
+Your backend is the security boundary. Anyone who gets it to sign a request gets your verified domain on that request. Sign only for a signed-in user, check the call's `Origin`, and allowlist the methods, chains, contracts and recipients your app uses. Never sign whatever the frontend sends.
+</Callout>
+
+### Sign requests on your backend
+
+An App Signature is a compact JWS (a JWT) signed with the private half of a key listed in your document. Sign with your key's algorithm (ES384 or ML-DSA-44; ES256 is not supported), set `kid` to the key ID shown in the Dashboard and in `did.json`, and set the claims from the table above.
+
+Any JOSE library that supports the algorithm works. Expose the signing as an endpoint your frontend calls, for example `POST /api/wc-app-signature`, which takes the request's JSON (and `cnx` for WalletConnect v3), applies your policy, and answers `{ "appSignature": "<JWS>" }`. A signing helper will be published.
+
+### Connect the SDK
+
+Pass an `appSignature` callback that calls your backend. Start the client with it only once the user is signed in to your app:
+
+```typescript title="app.ts"
+const client = await SignClient.init({
+  projectId: "YOUR_PROJECT_ID",
+  metadata,
+  appSignature: {
+    callback: async ({ requestJson, cnx }) => {
+      const res = await fetch("/api/wc-app-signature", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ requestJson, ...(cnx && { cnx }) }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.reason ?? `HTTP ${res.status}`);
+      return { appSignature: body.appSignature };
+    },
+  },
+});
+```
+
+AppKit, `UniversalProvider` and `EthereumProvider` take the same `appSignature` option. If the callback throws, the call fails and nothing is sent unsigned.
+
+Once a connection carries a signature, every later message on it must be signed by the same domain, so keep the callback on for the whole session.
