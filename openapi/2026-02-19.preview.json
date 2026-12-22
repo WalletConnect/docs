@@ -1514,6 +1514,18 @@
           },
           {
             "in": "query",
+            "name": "paymentId",
+            "schema": {
+              "examples": [
+                "pay_a1a2ecc101KGF210FP7PN3BK08PZARS1CZ"
+              ],
+              "type": "string",
+              "pattern": "^pay_[A-Za-z0-9]+$"
+            },
+            "description": "Exact payment ID."
+          },
+          {
+            "in": "query",
             "name": "merchantId",
             "schema": {
               "type": "array",
@@ -1643,7 +1655,8 @@
                       "createdAt": "2024-01-01T12:00:00.000Z",
                       "expiresAt": "2024-01-01T12:15:00.000Z",
                       "lastUpdatedAt": "2024-01-01T12:00:00.000Z",
-                      "settledAt": "2024-01-01T12:00:00.000Z"
+                      "settledAt": "2024-01-01T12:00:00.000Z",
+                      "succeededAt": "2024-01-01T12:00:00.000Z"
                     }
                   ],
                   "nextCursor": null,
@@ -3282,6 +3295,18 @@
               ]
             },
             "description": "Substring search on the merchant-provided reference ID. Between 3 and 35 characters. Allowed characters: ASCII letters, digits, and ` /-:.,+`."
+          },
+          {
+            "in": "query",
+            "name": "paymentId",
+            "schema": {
+              "examples": [
+                "pay_a1a2ecc101KGF210FP7PN3BK08PZARS1CZ"
+              ],
+              "type": "string",
+              "pattern": "^pay_[A-Za-z0-9]+$"
+            },
+            "description": "Exact payment ID."
           }
         ],
         "responses": {
@@ -3393,7 +3418,8 @@
                       "createdAt": "2024-01-01T12:00:00.000Z",
                       "expiresAt": "2024-01-01T12:15:00.000Z",
                       "lastUpdatedAt": "2024-01-01T12:00:00.000Z",
-                      "settledAt": "2024-01-01T12:00:00.000Z"
+                      "settledAt": "2024-01-01T12:00:00.000Z",
+                      "succeededAt": "2024-01-01T12:00:00.000Z"
                     }
                   ],
                   "nextCursor": null,
@@ -9547,7 +9573,7 @@
           "expiresAt": 1718236800,
           "gatewayUrl": "https://api.pay.walletconnect.com/pay_123",
           "isFinal": false,
-          "paymentId": "pay_dea2ecc101M89WVMNPFRKE36MF5RPS89MS",
+          "paymentId": "pay_42a2ecc101MADWV8T8AX2ETJF5SW4F6K0T",
           "pollInMs": 1000,
           "status": "requires_action"
         }
@@ -9694,7 +9720,7 @@
         "example": {
           "cancelledAt": "2025-01-14T10:30:00Z",
           "cancelledReason": "cancelled_by_user",
-          "paymentId": "pay_d3a2ecc101M89WVMNQ2Z3Z16YQ43DV3T07",
+          "paymentId": "pay_45a2ecc101MADWV8T9TM9WYQNZDEE5GQYS",
           "status": "cancelled"
         }
       },
@@ -10594,7 +10620,7 @@
         "example": {
           "cancelledAt": "2025-01-14T10:30:00Z",
           "cancelledReason": "cancelled_by_merchant",
-          "paymentId": "pay_ffa2ecc101M89WVMNPM484PCJX5XD6652T",
+          "paymentId": "pay_3ba2ecc101MADWV8T8HH99X9ZKCBF3C195",
           "status": "cancelled"
         }
       },
@@ -11585,6 +11611,10 @@
                 },
                 "settledAt": {
                   "description": "ISO 8601 timestamp, present only when `settlement.settled` is `true` and a timestamp is available",
+                  "type": "string"
+                },
+                "succeededAt": {
+                  "description": "ISO 8601 timestamp, present only once the payment has succeeded",
                   "type": "string"
                 }
               },

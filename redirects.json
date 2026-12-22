@@ -156,10 +156,6 @@
     "destination": "/apps/guides/tonconnect-walletconnect"
   },
   {
-    "source": "/payments/api-reference/latest/:slug*",
-    "destination": "/payments/api-reference/2026-02-18/:slug*"
-  },
-  {
     "source": "/wallets/walletguide/certified",
     "destination": "/wallets/walletguide/membership"
   },
@@ -178,5 +174,9 @@
   {
     "source": "/wallet-verification/:slug*",
     "destination": "/compliance/wallet-verification/:slug*"
+  },
+  {
+    "source": "/payments/api-reference/latest/:slug*",
+    "destination": "/payments/api-reference/2026-02-18/:slug*"
   }
 ]
