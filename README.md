@@ -69,7 +69,7 @@ API reference pages render `<APIPage document="<version>.json" operations={[...]
 ## Built-in extras
 
 - `⌘K` search: the index is exported to `/api/search.json` at build time and searched in the browser (`components/search.tsx`).
-- The `.md` version of every page (`/wallets.md`), plus `/llms.txt` and `/llms-full.txt`.
+- The `.md` version of every page (`/wallets.md`), plus `/llms.txt`, `/llms-full.txt` and smaller `llms-full.txt` files by platform and section (`/wallets/ios/llms-full.txt`), defined in `lib/llms-bundles.ts`.
 - Per-page actions: "Copy Markdown" and "Open in ChatGPT / Claude / …".
 - OG images under `/og/...`.
 - PostHog analytics, on the same project and host as before. Override them with `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`.

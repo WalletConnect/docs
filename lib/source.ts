@@ -1,3 +1,4 @@
+import { type PlaceholderData, renderPlaceholder } from 'fumadocs-core/mdx-plugins/remark-llms.runtime';
 import { remarkMdxMermaid } from 'fumadocs-core/mdx-plugins/remark-mdx-mermaid';
 import { llms, loader } from 'fumadocs-core/source';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
@@ -6,6 +7,8 @@ import { defineDocs } from 'fumadocs-mdx/macro';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { z } from 'zod';
+import { renderOperations } from './openapi-markdown';
+import { assertNoSnippetTags, remarkSnippetMarkdown } from './remark-snippet-markdown';
 import { remarkUnwrapInlineJsx } from './remark-unwrap-inline-jsx';
 import { docsRoute } from './shared';
 
@@ -30,7 +33,13 @@ const docs = defineDocs({
     }),
     mdxOptions: applyMdxPreset({
       // ```mermaid code blocks → <Mermaid chart="..." />
-      remarkPlugins: (plugins) => [remarkMath, remarkMdxMermaid, remarkUnwrapInlineJsx, ...plugins],
+      remarkPlugins: (plugins) => [
+        remarkMath,
+        remarkMdxMermaid,
+        remarkUnwrapInlineJsx,
+        remarkSnippetMarkdown,
+        ...plugins,
+      ],
       // $$ LaTeX $$ blocks
       rehypePlugins: (plugins) => [rehypeKatex, ...plugins],
       // Some content still points at Mintlify's CDN; don't fail the build if one is unreachable.
@@ -41,7 +50,8 @@ const docs = defineDocs({
       },
     }),
     postprocess: {
-      includeProcessedMarkdown: true,
+      // `docsLlms` below replaces these with Markdown
+      includeProcessedMarkdown: { mdxAsPlaceholder: ['APIPage'] },
     },
   },
   meta: {
@@ -66,8 +76,21 @@ export const indexedSource: typeof source = {
   getPages: (lang) => source.getPages(lang).filter((page) => !page.data.noindex),
 };
 
-export const docsLlms = llms(source, {
-  renderPage: async (page) => `# ${page.data.title} (${page.url})
+/** `<APIPage document="…" operations={[…]} />` → the endpoint's OpenAPI excerpt */
+function renderAPIPage({ attributes }: PlaceholderData) {
+  const { document, operations } = attributes as { document: string; operations: { value: string } };
+  return renderOperations(document, JSON.parse(operations.value));
+}
 
-${await page.data.getText('processed')}`,
+export const docsLlms = llms(source, {
+  renderPage: async (page) => {
+    const markdown = await renderPlaceholder(await page.data.getText('processed'), { APIPage: renderAPIPage });
+    // `renderPlaceholder` swallows errors and leaves the placeholder, which is wrapped in null characters
+    const failed = /\0(.+?)\0/s.exec(markdown)?.[1];
+    if (failed) throw new Error(`The Markdown of ${page.url} couldn't render ${failed}`);
+    assertNoSnippetTags(markdown, page.url);
+    return `# ${page.data.title} (${page.url})
+
+${markdown}`;
+  },
 });

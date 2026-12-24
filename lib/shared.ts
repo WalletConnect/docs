@@ -26,6 +26,11 @@ export function getPageMarkdownUrl(page: { slugs: string[]; locale?: string }) {
   return { segments, url: getContentUrl(segments, page.locale) };
 }
 
+/** The absolute `.md` URL of a page. The home page has no path to add `.md` to, so it links to its file in out/. */
+export function getAbsoluteMarkdownUrl(page: { url: string; slugs: string[]; locale?: string }) {
+  return siteUrl + (page.url === docsRoute ? getPageMarkdownUrl(page).url : `${page.url}.md`);
+}
+
 const getImageUrl = createGetUrl(docsImageRoute);
 
 export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
